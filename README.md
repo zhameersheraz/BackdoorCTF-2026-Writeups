@@ -1,4 +1,8 @@
-# BackdoorCTF 2026 Write-ups
+<p align="center">
+  <img src="assets/mark.png" alt="BackdoorCTF 2026" width="120">
+</p>
+
+<h1 align="center">BackdoorCTF 2026 Write-ups</h1>
 
 Solo entry at **BackdoorCTF 2026** in the Open division, playing as **zham** (team 0xZen).  
 **15 of 30 challenges solved, 4,630 points, 153rd of 900+ teams.** All 15 solves are written up here with the challenge, the path that worked, terminal screenshots, analysis figures and the solver scripts.

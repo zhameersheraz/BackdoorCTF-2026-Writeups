@@ -766,7 +766,11 @@ def build_readme():
     for c in RECEIPT:
         solved_rows.append(f"| {c['name']} | {CAT_LABEL[c['category']]} | {c['points']} | {fmt_receipt(c['solved_at'])} | [write-up](https://backdoorctf-2026-writeups.pages.dev/writeups/{c['slug']}/) |")
     solved_table = "\n".join(solved_rows)
-    md = f"""# BackdoorCTF 2026 Write-ups
+    md = f"""<p align="center">
+  <img src="assets/mark.png" alt="BackdoorCTF 2026" width="120">
+</p>
+
+<h1 align="center">BackdoorCTF 2026 Write-ups</h1>
 
 Solo entry at **BackdoorCTF 2026** in the Open division, playing as **zham** (team 0xZen).  
 **15 of 30 challenges solved, 4,630 points, 153rd of 900+ teams.** All 15 solves are written up here with the challenge, the path that worked, terminal screenshots, analysis figures and the solver scripts.
