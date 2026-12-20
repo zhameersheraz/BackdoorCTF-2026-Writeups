@@ -143,7 +143,7 @@ def footer():
       <a href="{REPO}" target="_blank" rel="noopener">GitHub repo</a>
       <a href="{SITE}/">backdoorctf-2026-writeups.pages.dev</a>
     </nav>
-    <p class="foot-note">BackdoorCTF 2026 write-ups by zham. Static site, deployed on Cloudflare Pages.</p>
+    <p class="foot-note">BackdoorCTF 2026 write-ups by zham. Static site.</p>
   </div>
 </footer>
 """
