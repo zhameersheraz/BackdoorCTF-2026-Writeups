@@ -819,6 +819,8 @@ solve/<slug>/               solve.py and helper scripts for each challenge
 data/challenges.json        the board: 30 challenges, final points, solve counts, hooks
 scripts/build.py            markdown -> HTML, image optimisation, sitemap, headers
 scripts/make_art.py         aurora ribbons and OG cards, drawn with Pillow
+scripts/make_mark.py        owl-shield logo -> header mark, favicon, touch icon
+scripts/deploy.py           stage the site files and deploy to Cloudflare Pages
 assets/                     built CSS, JS, self-hosted fonts, WebP images, OG cards
 ```
 
@@ -831,6 +833,7 @@ assets/                     built CSS, JS, self-hosted fonts, WebP images, OG ca
 ```bash
 python -m pip install -r scripts/requirements.txt
 python scripts/make_art.py     # optional: regenerate ribbons and OG cards
+python scripts/make_mark.py    # optional: regenerate the logo mark and icons
 python scripts/build.py        # rebuild index.html, the 15 pages, sitemap, headers
 ```
 
@@ -838,18 +841,18 @@ python scripts/build.py        # rebuild index.html, the 15 pages, sitemap, head
 
 ## Deploy
 
-Cloudflare Pages, static, no build step:
+Live at <https://backdoorctf-2026-writeups.pages.dev> on Cloudflare Pages (project `backdoorctf-2026-writeups`, static, no build step).
 
-- Framework preset: **None**
-- Build command: *(leave empty)*
-- Build output directory: **/**
-- Production branch: **main**
+```bash
+python scripts/build.py        # rebuild the pages
+python scripts/deploy.py       # stage the site files in .deploy/ and push with wrangler
+```
 
-Every push to `main` redeploys. `_headers` sets a CSP and cache policy, `404.html` is picked up automatically, and `sitemap.xml` / `robots.txt` are generated.
+`deploy.py` copies only what the browser requests into `.deploy/` before calling `wrangler pages deploy`, so the original PNGs, font sources and markdown stay out of the upload. `_headers` sets a CSP and cache policy, `404.html` is picked up automatically, and `sitemap.xml` / `robots.txt` are generated.
 
 ## Design notes
 
-The site borrows BackdoorCTF's own language rather than a generic template: a near-black ground, one coral signal, prismatic light ribbons, a pill nav, category-coloured glass cards, a cream solve receipt with a scalloped edge, and progress bars per category. Type is Outfit for display, Schibsted Grotesk for body and JetBrains Mono for labels, all self-hosted. The ribbons and OG cards are drawn from scratch by `scripts/make_art.py`. Every page passes the [Impeccable](https://github.com/pbakaus/impeccable) detector with zero anti-patterns.
+The site borrows BackdoorCTF's own language rather than a generic template: a near-black ground, one coral signal, prismatic light ribbons, a pill nav, category-coloured glass cards, a cream solve receipt with a scalloped edge, and progress bars per category. Type is Outfit for display, Schibsted Grotesk for body and JetBrains Mono for labels, all self-hosted. The ribbons and OG cards are drawn from scratch by `scripts/make_art.py`; the header mark and favicon come from the official BackdoorCTF owl-shield logo via `scripts/make_mark.py`. Every page passes the [Impeccable](https://github.com/pbakaus/impeccable) detector with zero anti-patterns.
 
 ## Credits
 
