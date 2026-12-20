@@ -20,7 +20,7 @@ Welcome was the sanity check: no handout, no endpoint, no source. The flag was p
 
 Misc, 100 points, 969 solves on the final board. A few minutes later Vx added the only rule that mattered for this one: "Please do not give writeups for the welcome challenge in tickets 😭".
 
-![discord announcement](assets/01-welcome.png)
+![d3let3 posting the welcome flag in #announcements](assets/01-welcome.png)
 
 ---
 
