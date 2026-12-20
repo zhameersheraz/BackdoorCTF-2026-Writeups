@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chainvote · BackdoorCTF 2026 write-up · zham</title>
+<meta name="description" content="Deterministic nonces, 58,653 candidate keys and a biased HNP lattice. Crypto, 239 pts, 365 solves at BackdoorCTF 2026.">
+<link rel="canonical" href="https://backdoorctf-2026-writeups.pages.dev/writeups/chainvote/">
+<meta name="theme-color" content="#0f0f11">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="BackdoorCTF 2026 write-ups">
+<meta property="og:title" content="Chainvote · BackdoorCTF 2026 write-up · zham">
+<meta property="og:description" content="Deterministic nonces, 58,653 candidate keys and a biased HNP lattice. Crypto, 239 pts, 365 solves at BackdoorCTF 2026.">
+<meta property="og:url" content="https://backdoorctf-2026-writeups.pages.dev/writeups/chainvote/">
+<meta property="og:image" content="https://backdoorctf-2026-writeups.pages.dev/assets/og/chainvote.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Chainvote · BackdoorCTF 2026 write-up · zham">
+<meta name="twitter:description" content="Deterministic nonces, 58,653 candidate keys and a biased HNP lattice. Crypto, 239 pts, 365 solves at BackdoorCTF 2026.">
+<meta name="twitter:image" content="https://backdoorctf-2026-writeups.pages.dev/assets/og/chainvote.jpg">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/code.css">
+<script src="/assets/site.js" defer></script>
+</head>
+<body class="page-writeup c-crypto">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="BackdoorCTF 2026 write-ups, home">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#1a191e" stroke="rgba(255,255,255,.16)"/><path d="M10 24V13.5a6 6 0 0 1 12 0V24" fill="none" stroke="#ff8577" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="17" r="2.1" fill="#f5f1e8"/><rect x="15" y="18.2" width="2" height="4" rx="1" fill="#f5f1e8"/></svg>
+        <span class="brand-text"><b>BackdoorCTF 2026</b><small>write-ups by zham</small></span>
+      </a>
+      <nav class="pillnav" id="pillnav" aria-label="Main"><a href="/#board">Board</a><a href="/#receipt">Receipt</a><a href="/#about">About</a></nav>
+      <div class="topbar-actions">
+        <a class="ghost-btn" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><span>GitHub</span></a>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="pillnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+<main id="main">
+<div class="wu-top">
+  <div class="wrap">
+    <header class="wu-hero c-crypto">
+      <a class="crumb" href="/#board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> All write-ups</a>
+      <div class="wu-tags">
+        <span class="tag tag-crypto">Crypto</span>
+        <span class="wu-pts">239 pts</span>
+        <span class="wu-solves">365 solves</span>
+        <span class="wu-date">Dec 20, 2026 · 1:32 AM</span>
+      </div>
+      <h1>Chainvote</h1>
+      <p class="wu-hook">Deterministic nonces, 58,653 candidate keys and a biased HNP lattice.</p>
+      <details class="flag-spoiler">
+  <summary>
+    <span class="fs-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M15 8l3 3M18 5l2 2"/></svg></span>
+    <span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+    <span class="fs-hint">spoiler</span>
+  </summary>
+  <div class="flag-body">
+    <code>flag{wh0_n33ds_st4k3_wh3n_y0u_c4n_f0rg3_th3_ch41n_v0t3}</code>
+    <button class="copy-btn" type="button" data-copy="flag{wh0_n33ds_st4k3_wh3n_y0u_c4n_f0rg3_th3_ch41n_v0t3}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="copy-label">Copy</span></button>
+  </div>
+</details>
+    </header>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="wu-layout">
+    <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li class="toc-h2"><a href="#1-what-we-got">1. What we got</a></li><li class="toc-h2"><a href="#2-reading-challpy">2. Reading chall.py</a></li><li class="toc-h2"><a href="#3-recovering-d-and-the-three-voters">3. Recovering d and the three voters</a></li><li class="toc-h2"><a href="#4-guardian-key-from-biased-checkpoints">4. Guardian key from biased checkpoints</a></li><li class="toc-h2"><a href="#5-forging-the-release">5. Forging the release</a></li><li class="toc-h2"><a href="#6-flag">6. Flag</a></li><li class="toc-h2"><a href="#7-notes-what-i-learned">7. Notes / what I learned</a></li></ol></aside>
+    <div>
+      <details class="toc-mobile"><summary>On this page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol><li class="toc-h2"><a href="#1-what-we-got">1. What we got</a></li><li class="toc-h2"><a href="#2-reading-challpy">2. Reading chall.py</a></li><li class="toc-h2"><a href="#3-recovering-d-and-the-three-voters">3. Recovering d and the three voters</a></li><li class="toc-h2"><a href="#4-guardian-key-from-biased-checkpoints">4. Guardian key from biased checkpoints</a></li><li class="toc-h2"><a href="#5-forging-the-release">5. Forging the release</a></li><li class="toc-h2"><a href="#6-flag">6. Flag</a></li><li class="toc-h2"><a href="#7-notes-what-i-learned">7. Notes / what I learned</a></li></ol></details>
+      <article class="prose">
+<h2 id="1-what-we-got">1. What we got</h2>
+<blockquote>
+<p>A decentralized voting service. Flip proposal 2 to "passed" (it needs a unanimous stake-weighted yes) and get the Guardian to release the flag.</p>
+<p><code>nc 136.71.32.116 6003</code></p>
+</blockquote>
+<p><code>chainvote.zip</code> has <code>README.txt</code> and <code>chall.py</code>, and the README says <code>chall.py</code> is the exact code running on the server. No other files needed.</p>
+<p>The service gives us a registrar <code>e = 65537</code>, our own private key (<code>you</code>, stake 0), the guardian public key, the release order, and the four users: alice (20), bob (20), carol (10), you (0). Proposal 2 needs <code>tally(proposal 2) &gt;= 50</code>, so all of alice, bob and carol have to vote yes. We only know our own key, so first I need someone else's key.</p>
+<figure class="shot"><img alt="recon" decoding="async" height="876" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/chainvote/01-recon.webp" srcset="/assets/chainvote/01-recon-720.webp 720w, /assets/chainvote/01-recon.webp 1080w" width="1080"/></figure>
+
+<h2 id="2-reading-challpy">2. Reading <code>chall.py</code></h2>
+<p>Three pieces matter.</p>
+<p><code>Chain.submit</code> signs a vote with a deterministic nonce: <code>r = H(d, user.x, height)</code>, <code>R = r*G</code>, <code>e = H(R, pk, proposal, ballot)</code>, <code>s = (r + e*sk) mod N</code>. If I know <code>d</code>, then <code>r</code> is known and <code>sk = (s - r) * e^-1 mod N</code> falls out of any block signed by that user. The genesis ledger already has proposal 1 blocks from alice, bob and carol.</p>
+<p><code>genRSA</code> is where <code>d</code> comes from. It picks <code>(g1, k1)</code> and <code>(g2, k2)</code> with the assertion <code>pow(digitsum(g) + k, k) == g</code>, then sets <code>p = nextprime(g1)</code>, <code>q = nextprime(g2)</code>, <code>phi = (p-1)(q-1)</code>, <code>d = e^-1 mod phi</code>. Write <code>g = b^k</code> with <code>b = digitsum(g) + k</code>. For a fixed <code>k</code>, <code>b</code> is at most about <code>9*k*log10(b) + k</code>, so there are only a few hundred valid <code>g</code> values in total. If I enumerate all of them and take <code>nextprime</code>, the set of possible RSA primes is tiny. Since <code>d</code> only depends on the pair <code>(p, q)</code>, I can enumerate every possible <code>d</code>.</p>
+<p><code>Guardian.checkpoint</code> signs a chain head with a biased nonce: <code>k = secrets.randbelow(1 &lt;&lt; (256 - NONCE_BIAS_BITS))</code>, <code>R = k*G</code>, <code>e = H("checkpoint", R, pk, head)</code>, <code>s = (k + e*x) mod N</code>. <code>NONCE_BIAS_BITS = 6</code>, so <code>k &lt; 2^250</code>. That is a hidden number problem, and the service lets me request up to 128 checkpoints.</p>
+<p><code>release</code> only checks the guardian signature over the public <code>order</code>, plus the proposal 2 tally. So the plan is: recover <code>d</code>, recover alice/bob/carol keys, vote yes, recover the guardian key from biased checkpoints, forge the release signature.</p>
+
+<h2 id="3-recovering-d-and-the-three-voters">3. Recovering <code>d</code> and the three voters</h2>
+<p>For each <code>k</code> from 2 to 300, I looped <code>b</code> up to <code>9*(k*log10(b)+1)+k</code>, used a mod 9 prefilter (<code>digitsum(b^k) == b - k (mod 9)</code>), then checked <code>digitsum(b^k) + k == b</code>. That gave 343 valid <code>g</code> values. Taking <code>nextprime(g)</code> for all of them produced 343 unique primes, and pairing them (<code>p != q</code>, <code>gcd(65537, phi) == 1</code>) gave 58,653 candidate <code>d</code> values.</p>
+<p>To match a candidate, I use block 0 from alice: <code>R_alice = r*G</code> with <code>r = H(d, alice.x, 0)</code>. Testing all candidates against <code>R_alice</code> finds the right <code>d</code>. It was candidate #6894 out of 58,653, with primes around 1090 bits, in 1.79 seconds.</p>
+<p>Two speed bumps here:</p>
+<ul>
+<li>My first candidate set only included <code>g</code> up to 1024 bits (6,328 candidates) and matched nothing. The server's primes are around 1061-1123 bits, so I expanded to all 343 <code>g</code> values.</li>
+<li>The naive pure-Python scalar multiplication from <code>chall.py</code> takes ~22 ms per point (it does a modular inverse in every addition), so 58k candidates would take over 20 minutes. I wrote a fixed-base 8-bit windowed multiplier with Jacobian coordinates and no inversion until the end, which brought it to ~0.3 ms per scalar.</li>
+</ul>
+<p>With <code>d</code> known, I recovered the keys from the proposal 1 blocks: <code>e = H(R, pk, 1, ballot)</code>, <code>r = H(d, pk.x, height)</code>, <code>sk = (s - r) * pow(e, -1, N) % N</code>. All three keys checked against their public keys. Then I logged in as alice, bob and carol through the <code>vote</code> command and voted yes on proposal 2. The tally counts distinct voter names with a non-zero ballot, so it became 50/50.</p>
+<figure class="shot"><img alt="d candidates" decoding="async" height="614" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/chainvote/05-candidates.webp" srcset="/assets/chainvote/05-candidates-720.webp 720w, /assets/chainvote/05-candidates.webp 1600w" width="1600"/></figure>
+<figure class="shot"><img alt="registrar and votes" decoding="async" height="351" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/chainvote/02-registrar.webp" srcset="/assets/chainvote/02-registrar-720.webp 720w, /assets/chainvote/02-registrar.webp 1080w" width="1080"/></figure>
+
+<h2 id="4-guardian-key-from-biased-checkpoints">4. Guardian key from biased checkpoints</h2>
+<p>Collecting 80 checkpoints gives 80 equations:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">s_i = k_i + e_i * x  (mod N),   0 &lt;= k_i &lt; 2^250
+</code></pre></div>
+<p>where <code>e_i = H("checkpoint", R_i, pk, head_i)</code> is recomputed from the returned checkpoint JSON.</p>
+<p>To squeeze out one more bit, I centered the nonces: replacing <code>s_i</code> by <code>(s_i - 2^249) mod N</code> makes the unknown <code>k_i - 2^249</code> lie in <code>[-2^249, 2^249)</code>.</p>
+<p>Then it is the standard HNP lattice. For <code>m</code> signatures, dimension <code>m+2</code>: <code>m</code> rows with <code>N^2</code> on the diagonal, row <code>m</code> equal to <code>(e_1*N, ..., e_m*N, B, 0)</code> with <code>B = 2^250</code>, and row <code>m+1</code> equal to <code>(s'_1*N, ..., s'_m*N, 0, C)</code> where <code>s'_i = (s_i - 2^249) mod N</code> and the embedding constant <code>C</code> is around <code>0.3 * N * B * sqrt(m+2)</code>.</p>
+<p>My first lattice had <code>C = B * sqrt(m)</code>, which is smaller than the target vector by a factor of <code>N</code>. LLL happily returned short rows whose last coordinate was a huge multiple of <code>C</code>, and dividing the wrong coordinate gave a bogus <code>x</code>. The embedding coordinate has to be on the order of the target norm, which is <code>~ N*B*sqrt(m)</code> in these scaled coordinates.</p>
+<p>Other things that didn't work: <code>m = 40, 48, 56</code> were too few for plain LLL (dimension too large for the reduction quality), while <code>m = 64</code> and <code>m = 80</code> with the centered nonces worked. I also had no <code>fpylll</code> wheel on Windows and sympy's LLL took 27 seconds on a 22-dimensional test matrix, so I wrote the incremental LLL myself: numpy float64 QR for Gram-Schmidt, exact Python integer row operations, and a full GS recompute every 300 swaps. On 80 checkpoints it ran 92,223 steps and 46,074 swaps in about 55 seconds, then returned <code>x</code> with <code>x*G == pk</code>.</p>
+<figure class="shot"><img alt="hnp residuals" decoding="async" height="589" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/chainvote/06-hnp.webp" srcset="/assets/chainvote/06-hnp-720.webp 720w, /assets/chainvote/06-hnp.webp 1600w" width="1600"/></figure>
+<figure class="shot"><img alt="guardian hnp" decoding="async" height="372" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/chainvote/03-hnp.webp" srcset="/assets/chainvote/03-hnp-720.webp 720w, /assets/chainvote/03-hnp.webp 1080w" width="1080"/></figure>
+
+<h2 id="5-forging-the-release">5. Forging the release</h2>
+<p>Now that I have <code>x</code>, the release signature is a normal ECDSA forge. Pick a random <code>k</code>, compute <code>R = k*G</code>, <code>e = H("release", R, pk, order)</code>, <code>s = (k + e*x) mod N</code>. I verified <code>s*G == R + e*pk</code> locally, then fed <code>R.x</code>, <code>R.y</code>, <code>s</code> to <code>release</code>. The server checked the tally (50/50) and the guardian signature, and printed the flag.</p>
+<figure class="shot"><img alt="solve" decoding="async" height="456" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/chainvote/04-solve.webp" srcset="/assets/chainvote/04-solve-720.webp 720w, /assets/chainvote/04-solve.webp 1080w" width="1080"/></figure>
+
+<h2 id="6-flag">6. Flag</h2>
+<div class="flag-end"><details class="flag-spoiler">
+<summary>
+<span class="fs-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 8-8M15 8l3 3M18 5l2 2"></path></svg></span>
+<span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+<span class="fs-hint">spoiler</span>
+</summary>
+<div class="flag-body">
+<code>flag{wh0_n33ds_st4k3_wh3n_y0u_c4n_f0rg3_th3_ch41n_v0t3}</code>
+<button class="copy-btn" data-copy="flag{wh0_n33ds_st4k3_wh3n_y0u_c4n_f0rg3_th3_ch41n_v0t3}" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button>
+</div>
+</details></div>
+<p class="file-note">Solver: <code>solve.py</code> (attached), ~60 seconds, most of it in the 82-dimensional LLL. Working notes are in <code>notes.md</code>.</p>
+
+<div class="notes-block"><h2 id="7-notes-what-i-learned">7. Notes / what I learned</h2><ul>
+<li>The deterministic nonce <code>r = H(d, user.x, height)</code> means recovering <code>d</code> recovers every signer's key. <code>d</code> only depends on the prime pair, and <code>genRSA</code>'s digit-sum constraint leaves 343 candidate primes, so <code>d</code> is brute-forceable offline.</li>
+<li>With 6 bits of nonce bias, 80 checkpoints is enough for plain LLL once the nonces are centered. The embedding constant <code>C</code> has to sit on the order of the target norm <code>N*B*sqrt(m)</code>, not <code>B*sqrt(m)</code>.</li>
+<li>With no <code>fpylll</code> wheel on Windows, a numpy float64 QR Gram-Schmidt with exact Python integer row operations was enough for dimension 82: about 55 seconds for 80 samples.</li>
+</ul></div>
+
+      </article>
+      <div class="wu-files"><span class="wu-files-label">Solver and sources</span><a class="file-link" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups/blob/main/solve/chainvote/solve.py" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> solve.py</a><a class="file-link" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups/tree/main/solve/chainvote" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> 1 helper script</a><a class="file-link" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups/blob/main/writeups/chainvote/notes.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> notes.md</a><a class="file-link" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups/blob/main/writeups/chainvote/writeup.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> markdown source</a></div>
+      <nav class="wu-next" aria-label="More write-ups"><a class="next-card" data-cat="pwn" href="/writeups/muscleman/"><span class="next-dir">Older solve</span><span class="next-title">Muscleman</span><span class="next-meta">Pwn · 100 pts</span></a><a class="next-card is-next" data-cat="pwn" href="/writeups/chronicle/"><span class="next-dir">Newer solve</span><span class="next-title">Chronicle</span><span class="next-meta">Pwn · 271 pts</span></a></nav>
+    </div>
+  </div>
+</div>
+</main>
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#1a191e" stroke="rgba(255,255,255,.16)"/><path d="M10 24V13.5a6 6 0 0 1 12 0V24" fill="none" stroke="#ff8577" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="17" r="2.1" fill="#f5f1e8"/><rect x="15" y="18.2" width="2" height="4" rx="1" fill="#f5f1e8"/></svg> zham · 0xZen · Open division</span>
+    <nav class="foot-links" aria-label="Elsewhere">
+      <a href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups" target="_blank" rel="noopener">GitHub repo</a>
+      <a href="https://zhameer.tampugao.workers.dev/writeups" target="_blank" rel="noopener">Portfolio write-ups</a>
+      <a href="https://backdoorctf-2026-writeups.pages.dev/">backdoorctf-2026-writeups.pages.dev</a>
+    </nav>
+    <p class="foot-note">BackdoorCTF 2026 write-ups by zham. Static site, deployed on Cloudflare Pages.</p>
+  </div>
+</footer>
+
+<dialog id="lightbox" class="lightbox" aria-label="Image viewer">
+  <div class="lightbox-inner">
+    <button class="lb-close" type="button" aria-label="Close image viewer">×</button>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+  </div>
+</dialog>
+</body>
+</html>

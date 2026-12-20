@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dependency Hall · BackdoorCTF 2026 write-up · zham</title>
+<meta name="description" content="22,691 wheels, 251 Latin squares and a linear system over Z/7. Misc, 224 pts, 375 solves at BackdoorCTF 2026.">
+<link rel="canonical" href="https://backdoorctf-2026-writeups.pages.dev/writeups/dependency-hell/">
+<meta name="theme-color" content="#0f0f11">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="BackdoorCTF 2026 write-ups">
+<meta property="og:title" content="Dependency Hall · BackdoorCTF 2026 write-up · zham">
+<meta property="og:description" content="22,691 wheels, 251 Latin squares and a linear system over Z/7. Misc, 224 pts, 375 solves at BackdoorCTF 2026.">
+<meta property="og:url" content="https://backdoorctf-2026-writeups.pages.dev/writeups/dependency-hell/">
+<meta property="og:image" content="https://backdoorctf-2026-writeups.pages.dev/assets/og/dependency-hell.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dependency Hall · BackdoorCTF 2026 write-up · zham">
+<meta name="twitter:description" content="22,691 wheels, 251 Latin squares and a linear system over Z/7. Misc, 224 pts, 375 solves at BackdoorCTF 2026.">
+<meta name="twitter:image" content="https://backdoorctf-2026-writeups.pages.dev/assets/og/dependency-hell.jpg">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/code.css">
+<script src="/assets/site.js" defer></script>
+</head>
+<body class="page-writeup c-misc">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="BackdoorCTF 2026 write-ups, home">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#1a191e" stroke="rgba(255,255,255,.16)"/><path d="M10 24V13.5a6 6 0 0 1 12 0V24" fill="none" stroke="#ff8577" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="17" r="2.1" fill="#f5f1e8"/><rect x="15" y="18.2" width="2" height="4" rx="1" fill="#f5f1e8"/></svg>
+        <span class="brand-text"><b>BackdoorCTF 2026</b><small>write-ups by zham</small></span>
+      </a>
+      <nav class="pillnav" id="pillnav" aria-label="Main"><a href="/#board">Board</a><a href="/#receipt">Receipt</a><a href="/#about">About</a></nav>
+      <div class="topbar-actions">
+        <a class="ghost-btn" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><span>GitHub</span></a>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="pillnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+<main id="main">
+<div class="wu-top">
+  <div class="wrap">
+    <header class="wu-hero c-misc">
+      <a class="crumb" href="/#board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> All write-ups</a>
+      <div class="wu-tags">
+        <span class="tag tag-misc">Misc</span>
+        <span class="wu-pts">224 pts</span>
+        <span class="wu-solves">375 solves</span>
+        <span class="wu-date">Dec 19, 2026 · 11:31 PM</span>
+      </div>
+      <h1>Dependency Hall</h1>
+      <p class="wu-hook">22,691 wheels, 251 Latin squares and a linear system over Z/7.</p>
+      <details class="flag-spoiler">
+  <summary>
+    <span class="fs-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M15 8l3 3M18 5l2 2"/></svg></span>
+    <span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+    <span class="fs-hint">spoiler</span>
+  </summary>
+  <div class="flag-body">
+    <code>flag{pubgrub_cant_do_linear_algebra}</code>
+    <button class="copy-btn" type="button" data-copy="flag{pubgrub_cant_do_linear_algebra}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="copy-label">Copy</span></button>
+  </div>
+</details>
+    </header>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="wu-layout">
+    <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li class="toc-h2"><a href="#1-what-we-got">1. What we got</a></li><li class="toc-h2"><a href="#2-whats-in-the-index">2. What&#x27;s in the index</a></li><li class="toc-h2"><a href="#3-tried-solvers-first-didnt-work">3. Tried solvers first, didn&#x27;t work</a></li><li class="toc-h2"><a href="#4-the-tables-are-z7-latin-squares">4. The tables are Z/7 Latin squares</a></li><li class="toc-h2"><a href="#5-bits-and-verification">5. Bits and verification</a></li><li class="toc-h2"><a href="#6-flag">6. Flag</a></li><li class="toc-h2"><a href="#7-notes-what-i-learned">7. Notes / what I learned</a></li></ol></aside>
+    <div>
+      <details class="toc-mobile"><summary>On this page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol><li class="toc-h2"><a href="#1-what-we-got">1. What we got</a></li><li class="toc-h2"><a href="#2-whats-in-the-index">2. What&#x27;s in the index</a></li><li class="toc-h2"><a href="#3-tried-solvers-first-didnt-work">3. Tried solvers first, didn&#x27;t work</a></li><li class="toc-h2"><a href="#4-the-tables-are-z7-latin-squares">4. The tables are Z/7 Latin squares</a></li><li class="toc-h2"><a href="#5-bits-and-verification">5. Bits and verification</a></li><li class="toc-h2"><a href="#6-flag">6. Flag</a></li><li class="toc-h2"><a href="#7-notes-what-i-learned">7. Notes / what I learned</a></li></ol></details>
+      <article class="prose">
+<h2 id="1-what-we-got">1. What we got</h2>
+<blockquote>
+<p>Our intern pushed <code>flagchecker</code> to the internal package index on Friday. CI has been stuck on "Resolving dependencies..." ever since.</p>
+<p><code>pip install --no-index --find-links wheels "flagchecker[strict]"</code></p>
+<p>The build machine runs CPython 3.9.18 on Linux x86_64. Work out which versions it should have installed.</p>
+</blockquote>
+<p>README also says: the resolved version of <code>flag-bit-NNN</code> is bit NNN of the flag, 8 bits per ASCII char, MSB first, and "on the build machine the flag-bit versions are the same in every valid resolution". Plus a warning that real resolvers can eat many GB of RAM on this index.</p>
+<p><code>dependency-hell.zip</code> = <code>README.txt</code> + 22,691 <code>.whl</code> files, metadata only, ~780 bytes each.</p>
+<p>Didn't extract them: I read each wheel straight from the outer zip with <code>zipfile</code> + <code>io.BytesIO</code>, parsed <code>*.dist-info/METADATA</code> with <code>packaging</code>, and evaluated markers with <code>default_environment()</code> overridden for 3.9.18/linux/x86_64.</p>
+<figure class="shot"><img alt="recon" decoding="async" height="813" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/dependency-hell/01-recon.webp" srcset="/assets/dependency-hell/01-recon-720.webp 720w, /assets/dependency-hell/01-recon.webp 1080w" width="1080"/></figure>
+
+<h2 id="2-whats-in-the-index">2. What's in the index</h2>
+<p>101,043 <code>Requires-Dist</code> lines: 72,809 plain, 14,112 <code>python_version &lt; "3.10"</code>, 14,112 <code>&gt;= "3.10"</code> (same flag-bit pins in both branches), and 10 <code>extra == "strict"</code>. On 3.9.18 only the <code>&lt; "3.10"</code> branch is live.</p>
+<p>1,124 canonical package names, grouped by version count:</p>
+<ul>
+<li><code>flagchecker</code>: 1 version, 319 deps (309 plain + 10 <code>strict</code>)</li>
+<li><code>flag-bit-000..287</code>: 288 packages x 2 versions (bit 0 / 1)</li>
+<li>255 <strong>leaves</strong> x 7 versions, no deps</li>
+<li>58 <strong>hubs</strong> x 49 versions, each pins 2 leaves + 4-5 flag-bit packages</li>
+<li>261 <strong>tables</strong> x 61 versions, each pins 3 leaves + one <strong>child</strong> (<code>==</code>)</li>
+<li>261 <strong>children</strong> x 6 versions, 2 deps each with <code>!=x,!=y</code> masks (5 of 7 allowed per leaf)</li>
+</ul>
+<p>How a table works: each of its 61 versions pins 3 leaf versions and one child version. The child has 6 versions, and each child version forbids 2 of the 7 versions of two of those leaves. Only 49 of the 61 table versions pass the child's masks, so each table is a set of 49 allowed <code>(a,b,c)</code> leaf triples.</p>
+<p><code>flagchecker</code> depends on all 261 tables and all 58 hubs with no specifier; the 10 <code>strict</code> deps are exactly the 10 non-Latin tables below.</p>
+<figure class="shot"><img alt="index and tables" decoding="async" height="372" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/dependency-hell/02-tables.webp" srcset="/assets/dependency-hell/02-tables-720.webp 720w, /assets/dependency-hell/02-tables.webp 1080w" width="1080"/></figure>
+
+<h2 id="3-tried-solvers-first-didnt-work">3. Tried solvers first, didn't work</h2>
+<ul>
+<li><strong>python-sat / cadical</strong>: one-hot per version, 22,691 vars, ~150k clauses, ran 20 min, nothing.</li>
+<li><strong>OR-Tools CP-SAT</strong>: 255 <code>IntVar</code>s + 261 <code>AddAllowedAssignments</code> tables of 49 tuples, built in 10 s, 600 s timeout, <code>UNKNOWN</code>.</li>
+<li><strong>min-conflicts local search</strong>: stuck at ~90 violated constraints. <strong>AC-3</strong>: removed nothing.</li>
+</ul>
+<p>Scripts from these attempts are attached (<code>build_sat.py</code>, <code>cpsat.py</code>, <code>local.py</code>).</p>
+
+<h2 id="4-the-tables-are-z7-latin-squares">4. The tables are Z/7 Latin squares</h2>
+<p>251 of the 261 tables are Latin squares of order 7: 49 triples, every pair of leaves appears exactly once, every row/column is a permutation of <code>0..6</code>. A random 49-of-61 subset never looks like that, so the generator must have used an algebraic rule.</p>
+<p>So I checked if they're isotopes of Z/7: whether there are bijections <code>α, β, g</code> with <code>g(c) = α(a) + β(b) (mod 7)</code> on all 49 triples. Fitting per table (row 0 gives <code>g</code>, then <code>β</code> and <code>α</code> from row/column 0, brute-forcing the 7! reindexings only if needed) works for all 251.</p>
+<p>The other 10 tables (the <code>strict</code> ones) are odd: one cell <code>(a*, b*)</code> allows all 7 values of <code>c</code>, and the other 42 triples form a 6x6 Latin square. I thought these broke the model for a while, but they don't, they're just not linear themselves.</p>
+<p>For every leaf shared between two tables I fitted <code>loc2 = u*loc1 + w (mod 7)</code> and all pairs came out affine, so there's a single global coordinate <code>x_leaf in Z/7</code> per leaf. Each Latin table then becomes one linear equation mod 7:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">u_C*x_C + w_C = u_A*x_A + w_A + u_B*x_B + w_B  (mod 7)
+</code></pre></div>
+<p>251 equations, 255 unknowns, RREF mod 7: <strong>rank 251, 4 free variables</strong> (<code>py-e7c-e8d</code>, <code>py-e7d-df1</code>, <code>py-edb-9ef</code>, <code>py-f02-78d</code>), so 7^4 = <strong>2401</strong> candidates.</p>
+<p>Enumerating them: <strong>exactly 1</strong> satisfies all 261 tables. The 10 strict tables don't even mention the 4 free leaves, but every pivot is an affine function of the free vars, so they still cut the 2401 down to one.</p>
+<p>One bug here: my first enumeration said 0 candidates pass the tables, because I compared the Z/7 coordinate vector directly against the tables of version indices. Mapping coordinates back through the inverse per-leaf maps gave 1.</p>
+<figure class="shot"><img alt="latin and system" decoding="async" height="675" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/dependency-hell/05-latin.webp" srcset="/assets/dependency-hell/05-latin-720.webp 720w, /assets/dependency-hell/05-latin.webp 1600w" width="1600"/></figure>
+<figure class="shot"><img alt="candidate search" decoding="async" height="696" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/dependency-hell/06-search.webp" srcset="/assets/dependency-hell/06-search-720.webp 720w, /assets/dependency-hell/06-search.webp 1600w" width="1600"/></figure>
+<figure class="shot"><img alt="gf7" decoding="async" height="204" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/dependency-hell/03-gf7.webp" srcset="/assets/dependency-hell/03-gf7-720.webp 720w, /assets/dependency-hell/03-gf7.webp 1080w" width="1080"/></figure>
+
+<h2 id="5-bits-and-verification">5. Bits and verification</h2>
+<p>With the leaves fixed, each table package has exactly one matching row, and each hub has exactly one matching version: 288 flag-bit packages (57 hubs x 5 bits + 1 hub x 3 bits). I then re-checked every chosen wheel's <code>Requires-Dist</code> with <code>packaging</code> (<code>extra="strict"</code> for flagchecker): <strong>1,124/1,124 packages pinned, 0 violations, 288/288 bits</strong>.</p>
+<p>288 bits, 8 per char, MSB first -&gt; <code>flag{pubgrub_cant_do_linear_algebra}</code>.</p>
+<figure class="shot"><img alt="solve" decoding="async" height="288" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/dependency-hell/04-solve.webp" srcset="/assets/dependency-hell/04-solve-720.webp 720w, /assets/dependency-hell/04-solve.webp 1080w" width="1080"/></figure>
+
+<h2 id="6-flag">6. Flag</h2>
+<div class="flag-end"><details class="flag-spoiler">
+<summary>
+<span class="fs-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 8-8M15 8l3 3M18 5l2 2"></path></svg></span>
+<span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+<span class="fs-hint">spoiler</span>
+</summary>
+<div class="flag-body">
+<code>flag{pubgrub_cant_do_linear_algebra}</code>
+<button class="copy-btn" data-copy="flag{pubgrub_cant_do_linear_algebra}" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button>
+</div>
+</details></div>
+<p class="file-note">Solver: <code>solve.py</code> (attached), ~30 s, most of it parsing the 22,691 METADATA files. Working notes are in <code>notes.md</code>.</p>
+
+<div class="notes-block"><h2 id="7-notes-what-i-learned">7. Notes / what I learned</h2><ul>
+<li>General-purpose solvers (SAT, CP-SAT, local search) stalled on 22,691 versions. Looking at the tables showed 251 of 261 are order-7 Latin squares, which turns the version choice into a linear system over Z/7.</li>
+<li>The global system has rank 251 and 4 free variables, leaving 2401 candidates; the 10 strict tables cut those down to 1.</li>
+<li>One mapping bug, comparing coordinates against version indices instead of inverting the per-leaf map, made the filter look empty. Verify the representation before trusting a zero.</li>
+</ul></div>
+
+      </article>
+      <div class="wu-files"><span class="wu-files-label">Solver and sources</span><a class="file-link" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups/blob/main/solve/dependency-hell/solve.py" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> solve.py</a><a class="file-link" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups/tree/main/solve/dependency-hell" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> 1 helper script</a><a class="file-link" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups/blob/main/writeups/dependency-hell/notes.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> notes.md</a><a class="file-link" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups/blob/main/writeups/dependency-hell/writeup.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> markdown source</a></div>
+      <nav class="wu-next" aria-label="More write-ups"><a class="next-card" data-cat="misc" href="/writeups/couch-potato/"><span class="next-dir">Older solve</span><span class="next-title">couch potato</span><span class="next-meta">Misc · 100 pts</span></a><a class="next-card is-next" data-cat="pwn" href="/writeups/muscleman/"><span class="next-dir">Newer solve</span><span class="next-title">Muscleman</span><span class="next-meta">Pwn · 100 pts</span></a></nav>
+    </div>
+  </div>
+</div>
+</main>
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#1a191e" stroke="rgba(255,255,255,.16)"/><path d="M10 24V13.5a6 6 0 0 1 12 0V24" fill="none" stroke="#ff8577" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="17" r="2.1" fill="#f5f1e8"/><rect x="15" y="18.2" width="2" height="4" rx="1" fill="#f5f1e8"/></svg> zham · 0xZen · Open division</span>
+    <nav class="foot-links" aria-label="Elsewhere">
+      <a href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups" target="_blank" rel="noopener">GitHub repo</a>
+      <a href="https://zhameer.tampugao.workers.dev/writeups" target="_blank" rel="noopener">Portfolio write-ups</a>
+      <a href="https://backdoorctf-2026-writeups.pages.dev/">backdoorctf-2026-writeups.pages.dev</a>
+    </nav>
+    <p class="foot-note">BackdoorCTF 2026 write-ups by zham. Static site, deployed on Cloudflare Pages.</p>
+  </div>
+</footer>
+
+<dialog id="lightbox" class="lightbox" aria-label="Image viewer">
+  <div class="lightbox-inner">
+    <button class="lb-close" type="button" aria-label="Close image viewer">×</button>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+  </div>
+</dialog>
+</body>
+</html>

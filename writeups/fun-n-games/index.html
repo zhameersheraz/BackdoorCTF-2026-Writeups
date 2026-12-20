@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fun-n-games · BackdoorCTF 2026 write-up · zham</title>
+<meta name="description" content="A ptrace wrapper, a per-move VM and the 9-bonus trail that survives. Rev, 338 pts, 288 solves at BackdoorCTF 2026.">
+<link rel="canonical" href="https://backdoorctf-2026-writeups.pages.dev/writeups/fun-n-games/">
+<meta name="theme-color" content="#0f0f11">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="BackdoorCTF 2026 write-ups">
+<meta property="og:title" content="fun-n-games · BackdoorCTF 2026 write-up · zham">
+<meta property="og:description" content="A ptrace wrapper, a per-move VM and the 9-bonus trail that survives. Rev, 338 pts, 288 solves at BackdoorCTF 2026.">
+<meta property="og:url" content="https://backdoorctf-2026-writeups.pages.dev/writeups/fun-n-games/">
+<meta property="og:image" content="https://backdoorctf-2026-writeups.pages.dev/assets/og/fun-n-games.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="fun-n-games · BackdoorCTF 2026 write-up · zham">
+<meta name="twitter:description" content="A ptrace wrapper, a per-move VM and the 9-bonus trail that survives. Rev, 338 pts, 288 solves at BackdoorCTF 2026.">
+<meta name="twitter:image" content="https://backdoorctf-2026-writeups.pages.dev/assets/og/fun-n-games.jpg">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/code.css">
+<script src="/assets/site.js" defer></script>
+</head>
+<body class="page-writeup c-rev">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="BackdoorCTF 2026 write-ups, home">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#1a191e" stroke="rgba(255,255,255,.16)"/><path d="M10 24V13.5a6 6 0 0 1 12 0V24" fill="none" stroke="#ff8577" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="17" r="2.1" fill="#f5f1e8"/><rect x="15" y="18.2" width="2" height="4" rx="1" fill="#f5f1e8"/></svg>
+        <span class="brand-text"><b>BackdoorCTF 2026</b><small>write-ups by zham</small></span>
+      </a>
+      <nav class="pillnav" id="pillnav" aria-label="Main"><a href="/#board">Board</a><a href="/#receipt">Receipt</a><a href="/#about">About</a></nav>
+      <div class="topbar-actions">
+        <a class="ghost-btn" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><span>GitHub</span></a>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="pillnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+<main id="main">
+<div class="wu-top">
+  <div class="wrap">
+    <header class="wu-hero c-rev">
+      <a class="crumb" href="/#board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> All write-ups</a>
+      <div class="wu-tags">
+        <span class="tag tag-rev">Rev</span>
+        <span class="wu-pts">338 pts</span>
+        <span class="wu-solves">288 solves</span>
+        <span class="wu-date">Dec 20, 2026 · 12:25 PM</span>
+      </div>
+      <h1>fun-n-games</h1>
+      <p class="wu-hook">A ptrace wrapper, a per-move VM and the 9-bonus trail that survives.</p>
+      <details class="flag-spoiler">
+  <summary>
+    <span class="fs-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M15 8l3 3M18 5l2 2"/></svg></span>
+    <span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+    <span class="fs-hint">spoiler</span>
+  </summary>
+  <div class="flag-body">
+    <code>flag{j1t_d3t0ur_m4st3rm1nd_d0m1n0_st4t3_4l1gnm3nt}</code>
+    <button class="copy-btn" type="button" data-copy="flag{j1t_d3t0ur_m4st3rm1nd_d0m1n0_st4t3_4l1gnm3nt}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="copy-label">Copy</span></button>
+  </div>
+</details>
+    </header>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="wu-layout">
+    <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li class="toc-h2"><a href="#1-what-we-got">1. What we got</a></li><li class="toc-h2"><a href="#2-the-outer-wrapper">2. The outer wrapper</a></li><li class="toc-h2"><a href="#3-the-game-inside">3. The game inside</a></li><li class="toc-h3"><a href="#31-the-per-move-vm">3.1 The per-move VM</a></li><li class="toc-h3"><a href="#32-the-outers-rules">3.2 The outer&#x27;s rules</a></li><li class="toc-h3"><a href="#33-the-9-bonus-hook">3.3 The 9-bonus hook</a></li><li class="toc-h3"><a href="#34-the-mock-channel-and-the-final-check">3.4 The mock channel and the final check</a></li><li class="toc-h2"><a href="#4-solve-run">4. Solve run</a></li><li class="toc-h2"><a href="#5-flag">5. Flag</a></li><li class="toc-h2"><a href="#6-notes-what-i-learned">6. Notes / what I learned</a></li></ol></aside>
+    <div>
+      <details class="toc-mobile"><summary>On this page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol><li class="toc-h2"><a href="#1-what-we-got">1. What we got</a></li><li class="toc-h2"><a href="#2-the-outer-wrapper">2. The outer wrapper</a></li><li class="toc-h2"><a href="#3-the-game-inside">3. The game inside</a></li><li class="toc-h3"><a href="#31-the-per-move-vm">3.1 The per-move VM</a></li><li class="toc-h3"><a href="#32-the-outers-rules">3.2 The outer&#x27;s rules</a></li><li class="toc-h3"><a href="#33-the-9-bonus-hook">3.3 The 9-bonus hook</a></li><li class="toc-h3"><a href="#34-the-mock-channel-and-the-final-check">3.4 The mock channel and the final check</a></li><li class="toc-h2"><a href="#4-solve-run">4. Solve run</a></li><li class="toc-h2"><a href="#5-flag">5. Flag</a></li><li class="toc-h2"><a href="#6-notes-what-i-learned">6. Notes / what I learned</a></li></ol></details>
+      <article class="prose">
+<h2 id="1-what-we-got">1. What we got</h2>
+<p>One attachment: <code>challenge</code>, 8,145,544 bytes, a static AArch64 ELF. Rev, 304 points, author <code>m3rcer</code>. No remote service, just a binary that is a game inside a wrapper inside a ptrace parent.</p>
+<figure class="shot"><img alt="recon" decoding="async" height="477" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/fun-n-games/05-recon.webp" srcset="/assets/fun-n-games/05-recon-720.webp 720w, /assets/fun-n-games/05-recon.webp 1120w" width="1120"/></figure>
+<h2 id="2-the-outer-wrapper">2. The outer wrapper</h2>
+<p><code>challenge</code> is a static AArch64 ELF (entry <code>0x401d40</code>, main <code>0x4016c0</code>). Main does the usual thing:</p>
+<ol>
+<li>HKDF-SHA256 with the 32-byte IKM at <code>0x693fa0</code> and info <code>b"a\x00"</code> gives a 32-byte key.</li>
+<li>AES-256-CBC (IV at <code>0x693f90</code>) decrypts the blob at <code>0x6940c0</code> into <code>inner.elf</code>, 4,082,304 bytes. Its SHA-256 matches the 32 bytes stored at <code>0x694090</code> (<code>c6ef5016...086a3</code>). <code>decrypt_inner.py</code> does this and writes <code>inner.elf</code>.</li>
+<li>The inner ELF goes into a memfd. <code>0x402950</code> forks, the child does <code>PTRACE_TRACEME</code> + <code>execveat(memfd, AT_EMPTY_PATH)</code>, and the parent stays alive as a ptrace driver.</li>
+</ol>
+<p>The parent/child pair is the actual challenge runtime. Every inner trap is a <code>brk #0</code>: the driver reads <code>x0</code> as a pointer to a 0x60-byte state struct that starts with <code>6202PART</code>, dumps it with <code>PTRACE_PEEKDATA</code>, dispatches on the opcode at <code>+8</code>, writes a response back with <code>PTRACE_POKEDATA</code>/<code>SETREGSET</code>, and resumes the child.</p>
+<p>qemu-user does not implement ptrace, and the outer even checks for that (it has a "ptrace unavailable" string). So I ran the pair in a small Unicorn AArch64 emulator, <code>emu.py</code>, with clone/fork, execveat from a memfd, wait4, PEEK/POKE/GETREGSET/SETREGSET and the <code>brk</code> traps. That way the whole game can be played and every state field inspected.</p>
+<figure class="shot"><img alt="arch" decoding="async" height="700" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/fun-n-games/04-arch.webp" srcset="/assets/fun-n-games/04-arch-720.webp 720w, /assets/fun-n-games/04-arch.webp 1600w" width="1600"/></figure>
+<h2 id="3-the-game-inside">3. The game inside</h2>
+<p>The inner prompts on stderr. First a Mastermind round: <code>guess 1/10&gt;</code>, 4 digits. The secret is <code>5 2 4 5</code> (read straight out of the driver state at <code>D+0x80</code>), so <code>5245</code> gives <code>solved in 1</code>.</p>
+<p>Then three hands of six dominoes. Each move asks:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">end (l/r)&gt; 
+tile 1/6&gt; 
+call&gt; 
+</code></pre></div>
+<p>The hands are fixed once the Mastermind answer is known (the deal is HMAC-derived from the key and hand counter):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>hand</th>
+<th>L</th>
+<th>R</th>
+<th>tiles</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>5</td>
+<td>1</td>
+<td>(0,2) (0,5) (0,3) (6,6) (2,6) (0,1)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2</td>
+<td>1</td>
+<td>(1,3) (2,4) (1,5) (0,0) (0,4) (3,5)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>3</td>
+<td>0</td>
+<td>(0,2) (3,6) (1,6) (1,2) (1,4) (1,1)</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="shot"><img alt="hands" decoding="async" height="246" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/fun-n-games/06-hands.webp" srcset="/assets/fun-n-games/06-hands-720.webp 720w, /assets/fun-n-games/06-hands.webp 1120w" width="1120"/></figure>
+<h3 id="31-the-per-move-vm">3.1 The per-move VM</h3>
+<p>Before validating a move the inner builds a 256-entry opcode map for that move: <code>H2 = HMAC(S+0x88, 0x16 0x00)</code>, <code>H3 = HMAC(H2, 0x17 0x00 cmd)</code>, then a Fisher-Yates shuffle of <code>0..255</code> using bytes of <code>SHA256(H3 || u32le ctr)</code> from index 31 down, and inverts the permutation. The program at <code>0x697c88</code> (0x4a bytes, same for every move) decodes with that map to:</p>
+<ul>
+<li>if <code>end != 0</code> (<code>r</code>) take <code>out[1]</code> (R) else <code>out[0]</code> (L), compare with <code>d1</code>; mismatch fails.</li>
+<li><code>CALL_1C(d1,d2)</code>, and if it returns nonzero, accept with that status.</li>
+<li><code>out[2] += d1 + d2</code>, update the chosen end to <code>d2</code>, <code>out[6] = CALL_1D(call)</code>, accept.</li>
+</ul>
+<p>The VM writes <code>{status, out[0], out[1], out[2], out[6]}</code> back to the caller's stack (<code>sp+0xb0</code>), and the inner increments <code>S+0x2ec</code> only when <code>status == 0</code>. The final stage requires <code>S+0x2ec == 18</code>, so all 18 placements have to succeed.</p>
+<h3 id="32-the-outers-rules">3.2 The outer's rules</h3>
+<p>The outer keeps the game state <code>D</code> (0x138 bytes) behind the traps:</p>
+<ul>
+<li><code>CALL_1C</code> (opcode 4, <code>state+0x10 == 0x1c</code>): once per move; tile must be in hand (49-bit mask at <code>D+0x92</code>, index <code>min*7+max</code>) and unused (<code>D+0xc3</code>). On success it marks it used, increments <code>D+0x120</code>, and does <code>score (D+0xf4) += d1 + d2</code>.</li>
+<li><code>CALL_1D</code> (opcode 4, <code>state+0x10 == 0x1d</code>): once per move. The check is <code>score &gt; 4</code> and <code>(score * 0xcccd) &amp; 0xffff &lt;= 0x3333</code>, which is exactly <code>score % 5 == 0</code>. If so and <code>call == score // 5</code>, it banks a bonus: <code>D+0x118 += score // 5</code>, <code>D+0x11c++</code>, <code>D+0x11a = 1</code>. Any other call just sets <code>D+0x11a = 0</code>.</li>
+<li>Opcode 3 finalizes the move: <code>HMAC(D[0..0x20], 04 00 || token || cmd || status || score || call || bonus flag || bonus sum || step)</code> becomes the new 32-byte token <code>D+0xf6</code>. The same opcode advances <code>D+0x128</code> (move 1..18), flips the phase to 2 after move 18, and zeroes <code>D+0x134/0x135</code> (the once-per-move flags) with one <code>strh</code>.</li>
+<li>Opcode 2 deals the next hand. It clears the hand/used masks and sets <code>score = L + R</code>, but it does not touch <code>D+0x118</code>, <code>D+0x11a</code> or <code>D+0x11c</code>.</li>
+</ul>
+<h3 id="33-the-9-bonus-hook">3.3 The 9-bonus hook</h3>
+<p>Opcode 5 is the endgame. With phase 2 and <code>D+0x120 == 18</code> it builds</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">tag 00 || token(32) || bonus sum u16 || bonus count byte || step u16
+</code></pre></div>
+<p>and HMACs it with <code>D[0..0x20]</code>. The tag is <code>0x0a</code> if <code>D+0x11c == 9</code>, otherwise <code>0x08</code>.</p>
+<p><code>D+0x11c</code> is the bonus count and nothing resets it, so the intended run has to bank exactly 9 bonuses across the 18 moves. That is the constraint that collapses the game. The three hands have 30, 40 and 70 valid domino trails (order + which end each tile goes on), so 84,000 combinations in total. Scoring every one of them with the real rules (<code>score</code> starts at <code>L+R</code> per hand, <code>+= d1+d2</code> per placement, bonus when <code>score % 5 == 0</code> and <code>score &gt; 4</code>):</p>
+<figure class="shot"><img alt="bonus distribution" decoding="async" height="690" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/fun-n-games/02-bonus-dist.webp" srcset="/assets/fun-n-games/02-bonus-dist-720.webp 720w, /assets/fun-n-games/02-bonus-dist.webp 1425w" width="1425"/></figure>
+<p>84,000 combinations, and exactly one reaches 9 bonuses: 3 per hand. Each hand has a single 3-bonus trail, so the path is forced.</p>
+<figure class="shot"><img alt="trail" decoding="async" height="794" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/fun-n-games/01-hands.webp" srcset="/assets/fun-n-games/01-hands-720.webp 720w, /assets/fun-n-games/01-hands.webp 1600w" width="1600"/></figure>
+<figure class="shot"><img alt="score path" decoding="async" height="538" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/fun-n-games/03-score-path.webp" srcset="/assets/fun-n-games/03-score-path-720.webp 720w, /assets/fun-n-games/03-score-path.webp 1600w" width="1600"/></figure>
+<p>The forced trail:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>move</th>
+<th>end</th>
+<th>tile</th>
+<th>call</th>
+<th>score</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H1 1</td>
+<td>r</td>
+<td>10</td>
+<td>0</td>
+<td>7</td>
+</tr>
+<tr>
+<td>H1 2</td>
+<td>r</td>
+<td>03</td>
+<td>2</td>
+<td>10</td>
+</tr>
+<tr>
+<td>H1 3</td>
+<td>l</td>
+<td>50</td>
+<td>3</td>
+<td>15</td>
+</tr>
+<tr>
+<td>H1 4</td>
+<td>l</td>
+<td>02</td>
+<td>0</td>
+<td>17</td>
+</tr>
+<tr>
+<td>H1 5</td>
+<td>l</td>
+<td>26</td>
+<td>5</td>
+<td>25</td>
+</tr>
+<tr>
+<td>H1 6</td>
+<td>l</td>
+<td>66</td>
+<td>0</td>
+<td>37</td>
+</tr>
+<tr>
+<td>H2 1</td>
+<td>r</td>
+<td>13</td>
+<td>0</td>
+<td>7</td>
+</tr>
+<tr>
+<td>H2 2</td>
+<td>r</td>
+<td>35</td>
+<td>3</td>
+<td>15</td>
+</tr>
+<tr>
+<td>H2 3</td>
+<td>l</td>
+<td>24</td>
+<td>0</td>
+<td>21</td>
+</tr>
+<tr>
+<td>H2 4</td>
+<td>l</td>
+<td>40</td>
+<td>5</td>
+<td>25</td>
+</tr>
+<tr>
+<td>H2 5</td>
+<td>l</td>
+<td>00</td>
+<td>5</td>
+<td>25</td>
+</tr>
+<tr>
+<td>H2 6</td>
+<td>r</td>
+<td>51</td>
+<td>0</td>
+<td>31</td>
+</tr>
+<tr>
+<td>H3 1</td>
+<td>r</td>
+<td>02</td>
+<td>1</td>
+<td>5</td>
+</tr>
+<tr>
+<td>H3 2</td>
+<td>r</td>
+<td>21</td>
+<td>0</td>
+<td>8</td>
+</tr>
+<tr>
+<td>H3 3</td>
+<td>r</td>
+<td>11</td>
+<td>2</td>
+<td>10</td>
+</tr>
+<tr>
+<td>H3 4</td>
+<td>r</td>
+<td>14</td>
+<td>3</td>
+<td>15</td>
+</tr>
+<tr>
+<td>H3 5</td>
+<td>l</td>
+<td>36</td>
+<td>0</td>
+<td>24</td>
+</tr>
+<tr>
+<td>H3 6</td>
+<td>l</td>
+<td>61</td>
+<td>0</td>
+<td>31</td>
+</tr>
+</tbody>
+</table></div>
+<p>Calls on the 9 non-bonus moves bank nothing; I sent <code>0</code> there, and the 9 bonus calls are <code>score // 5</code>.</p>
+<h3 id="34-the-mock-channel-and-the-final-check">3.4 The mock channel and the final check</h3>
+<p>Per move the inner also talks to an in-binary C++ channel object (created with id <code>0x40c</code>). It sends <code>msg 0x21 0x00 || S+0x1da</code> (the outer's opcode 3 token), writes two 32-byte values (<code>S+0x1ba</code>, <code>S+0x1fa</code>) and reads a <code>0x2c</code>-byte reply; <code>reply[0:32]</code> becomes the next <code>S+0x1fa</code>. The "server" is simulated inside the inner binary (a C++ mock channel with its own cipher setup), so the whole exchange is local and deterministic.</p>
+<p>Final stage <code>0x405ea0</code>: needs <code>S+0x2ec == 18</code>, sends trap opcode 5 to get the outer's tag <code>0x0a</code> token, then <code>0x4066f0</code> sends <code>msg 0x34 0x00 || token</code> with <code>S+0x2ca</code> and <code>S+0x1fa</code>, reads the <code>0x2c</code> reply, and <code>0x4064f0</code> AES-256-CBC decrypts <code>0x32</code> zero bytes with key <code>reply[0:32]</code> and IV <code>00 00 00 00 || reply[32:44]</code>. The result is XORed with rodata <code>0x698318</code> and hashed with SHA-256; the first 8 bytes must equal <code>0e2209cebc11b857</code>. On match it prints <code>checksum ok</code> and the <code>0x32</code>-byte buffer.</p>
+<h2 id="4-solve-run">4. Solve run</h2>
+<p><code>solve.py</code> enumerates the trails with <code>bonus_stats.py</code>, picks the unique 9-bonus combination, builds the input stream (<code>5245</code>, then <code>end</code>, <code>d1d2</code>, <code>call</code> for each move) and plays it in the Unicorn emulator <code>emu.py</code>. The run takes about 20 to 40 seconds and prints the trail plus the flag.</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">terminal</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-console"><span class="go">┌──(zham㉿kali)-[~/BackdoorCTF-2026/fun-n-games]</span>
+<span class="go">└─$ python3 solve.py</span>
+<span class="go">unique 9-bonus trail:</span>
+<span class="go">  move  1: end=r tile=10 call=0</span>
+<span class="go">  move  2: end=r tile=03 call=2  &lt;-- bonus</span>
+<span class="go">  ...</span>
+<span class="go">  move 18: end=l tile=61 call=0</span>
+<span class="go">flag{j1t_d3t0ur_m4st3rm1nd_d0m1n0_st4t3_4l1gnm3nt}</span>
+<span class="go">final state: ('exit', 0)</span>
+</code></pre></div>
+<figure class="shot"><img alt="solve" decoding="async" height="582" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/fun-n-games/08-solve.webp" srcset="/assets/fun-n-games/08-solve-720.webp 720w, /assets/fun-n-games/08-solve.webp 1120w" width="1120"/></figure>
+<p>Bonus stats output:</p>
+<figure class="shot"><img alt="bonus stats" decoding="async" height="204" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/fun-n-games/07-bonus.webp" srcset="/assets/fun-n-games/07-bonus-720.webp 720w, /assets/fun-n-games/07-bonus.webp 1120w" width="1120"/></figure>
+<h2 id="5-flag">5. Flag</h2>
+<div class="flag-end"><details class="flag-spoiler">
+<summary>
+<span class="fs-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 8-8M15 8l3 3M18 5l2 2"></path></svg></span>
+<span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+<span class="fs-hint">spoiler</span>
+</summary>
+<div class="flag-body">
+<code>flag{j1t_d3t0ur_m4st3rm1nd_d0m1n0_st4t3_4l1gnm3nt}</code>
+<button class="copy-btn" data-copy="flag{j1t_d3t0ur_m4st3rm1nd_d0m1n0_st4t3_4l1gnm3nt}" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button>
+</div>
+</details></div>
+<p class="file-note">Solver: <code>solve.py</code> (trail search + emulator run). Helpers: <code>bonus_stats.py</code> (hands, trails, bonus model), <code>emu.py</code> (Unicorn emulator for the outer and inner), <code>get_hands.py</code> (dumps the dealt hands), <code>make_figs.py</code>, <code>make_shots.py</code>. Working notes are in <code>notes.md</code>.</p>
+<div class="notes-block"><h2 id="6-notes-what-i-learned">6. Notes / what I learned</h2><ul>
+<li>The ptrace parent/child split looks scary but is just a wall: emulate both, trap on <code>brk #0</code>, and the "game master" turns into readable state.</li>
+<li>The actual puzzle was the score arithmetic, not the VM. Once the 9-bonus requirement showed up in opcode 5, 84,000 trails collapsed to one.</li>
+<li>The mock channel is fully local, so the final "AES decrypt of zeros" is deterministic from the game state and the 8-byte SHA-256 check is the only oracle needed.</li>
+</ul></div>
+
+      </article>
+      <div class="wu-files"><span class="wu-files-label">Solver and sources</span><a class="file-link" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups/blob/main/solve/fun-n-games/solve.py" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> solve.py</a><a class="file-link" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups/tree/main/solve/fun-n-games" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> 4 helper scripts</a><a class="file-link" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups/blob/main/writeups/fun-n-games/notes.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> notes.md</a><a class="file-link" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups/blob/main/writeups/fun-n-games/writeup.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> markdown source</a></div>
+      <nav class="wu-next" aria-label="More write-ups"><a class="next-card" data-cat="misc" href="/writeups/no-ho-ho/"><span class="next-dir">Older solve</span><span class="next-title">NO HO HO</span><span class="next-meta">Misc · 439 pts</span></a><a class="next-card is-next" data-cat="web" href="/writeups/formforge/"><span class="next-dir">Newer solve</span><span class="next-title">Formforge</span><span class="next-meta">Web · 400 pts</span></a></nav>
+    </div>
+  </div>
+</div>
+</main>
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#1a191e" stroke="rgba(255,255,255,.16)"/><path d="M10 24V13.5a6 6 0 0 1 12 0V24" fill="none" stroke="#ff8577" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="17" r="2.1" fill="#f5f1e8"/><rect x="15" y="18.2" width="2" height="4" rx="1" fill="#f5f1e8"/></svg> zham · 0xZen · Open division</span>
+    <nav class="foot-links" aria-label="Elsewhere">
+      <a href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups" target="_blank" rel="noopener">GitHub repo</a>
+      <a href="https://zhameer.tampugao.workers.dev/writeups" target="_blank" rel="noopener">Portfolio write-ups</a>
+      <a href="https://backdoorctf-2026-writeups.pages.dev/">backdoorctf-2026-writeups.pages.dev</a>
+    </nav>
+    <p class="foot-note">BackdoorCTF 2026 write-ups by zham. Static site, deployed on Cloudflare Pages.</p>
+  </div>
+</footer>
+
+<dialog id="lightbox" class="lightbox" aria-label="Image viewer">
+  <div class="lightbox-inner">
+    <button class="lb-close" type="button" aria-label="Close image viewer">×</button>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+  </div>
+</dialog>
+</body>
+</html>

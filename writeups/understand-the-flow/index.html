@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Understand The Flow · BackdoorCTF 2026 write-up · zham</title>
+<meta name="description" content="A UEFI PE with a canvas VM and one correct traversal order. Rev, 413 pts, 211 solves at BackdoorCTF 2026.">
+<link rel="canonical" href="https://backdoorctf-2026-writeups.pages.dev/writeups/understand-the-flow/">
+<meta name="theme-color" content="#0f0f11">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="BackdoorCTF 2026 write-ups">
+<meta property="og:title" content="Understand The Flow · BackdoorCTF 2026 write-up · zham">
+<meta property="og:description" content="A UEFI PE with a canvas VM and one correct traversal order. Rev, 413 pts, 211 solves at BackdoorCTF 2026.">
+<meta property="og:url" content="https://backdoorctf-2026-writeups.pages.dev/writeups/understand-the-flow/">
+<meta property="og:image" content="https://backdoorctf-2026-writeups.pages.dev/assets/og/understand-the-flow.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Understand The Flow · BackdoorCTF 2026 write-up · zham">
+<meta name="twitter:description" content="A UEFI PE with a canvas VM and one correct traversal order. Rev, 413 pts, 211 solves at BackdoorCTF 2026.">
+<meta name="twitter:image" content="https://backdoorctf-2026-writeups.pages.dev/assets/og/understand-the-flow.jpg">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/code.css">
+<script src="/assets/site.js" defer></script>
+</head>
+<body class="page-writeup c-rev">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="BackdoorCTF 2026 write-ups, home">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#1a191e" stroke="rgba(255,255,255,.16)"/><path d="M10 24V13.5a6 6 0 0 1 12 0V24" fill="none" stroke="#ff8577" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="17" r="2.1" fill="#f5f1e8"/><rect x="15" y="18.2" width="2" height="4" rx="1" fill="#f5f1e8"/></svg>
+        <span class="brand-text"><b>BackdoorCTF 2026</b><small>write-ups by zham</small></span>
+      </a>
+      <nav class="pillnav" id="pillnav" aria-label="Main"><a href="/#board">Board</a><a href="/#receipt">Receipt</a><a href="/#about">About</a></nav>
+      <div class="topbar-actions">
+        <a class="ghost-btn" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><span>GitHub</span></a>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="pillnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+<main id="main">
+<div class="wu-top">
+  <div class="wrap">
+    <header class="wu-hero c-rev">
+      <a class="crumb" href="/#board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> All write-ups</a>
+      <div class="wu-tags">
+        <span class="tag tag-rev">Rev</span>
+        <span class="wu-pts">413 pts</span>
+        <span class="wu-solves">211 solves</span>
+        <span class="wu-date">Dec 20, 2026 · 4:19 PM</span>
+      </div>
+      <h1>Understand The Flow</h1>
+      <p class="wu-hook">A UEFI PE with a canvas VM and one correct traversal order.</p>
+      <details class="flag-spoiler">
+  <summary>
+    <span class="fs-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M15 8l3 3M18 5l2 2"/></svg></span>
+    <span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+    <span class="fs-hint">spoiler</span>
+  </summary>
+  <div class="flag-body">
+    <code>FLAG{CANVAS}</code>
+    <button class="copy-btn" type="button" data-copy="FLAG{CANVAS}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="copy-label">Copy</span></button>
+  </div>
+</details>
+    </header>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="wu-layout">
+    <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li class="toc-h2"><a href="#1-what-we-got">1. What we got</a></li><li class="toc-h2"><a href="#2-recon">2. Recon</a></li><li class="toc-h2"><a href="#3-the-canvas-vm">3. The canvas VM</a></li><li class="toc-h2"><a href="#4-following-the-path">4. Following the path</a></li><li class="toc-h2"><a href="#5-the-art">5. The art</a></li><li class="toc-h2"><a href="#6-solve-run">6. Solve run</a></li><li class="toc-h2"><a href="#7-flag">7. Flag</a></li><li class="toc-h2"><a href="#8-notes-what-i-learned">8. Notes / what I learned</a></li></ol></aside>
+    <div>
+      <details class="toc-mobile"><summary>On this page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol><li class="toc-h2"><a href="#1-what-we-got">1. What we got</a></li><li class="toc-h2"><a href="#2-recon">2. Recon</a></li><li class="toc-h2"><a href="#3-the-canvas-vm">3. The canvas VM</a></li><li class="toc-h2"><a href="#4-following-the-path">4. Following the path</a></li><li class="toc-h2"><a href="#5-the-art">5. The art</a></li><li class="toc-h2"><a href="#6-solve-run">6. Solve run</a></li><li class="toc-h2"><a href="#7-flag">7. Flag</a></li><li class="toc-h2"><a href="#8-notes-what-i-learned">8. Notes / what I learned</a></li></ol></details>
+      <article class="prose">
+<h2 id="1-what-we-got">1. What we got</h2>
+<blockquote>
+<p>The conductor's instructions are short. Follow the path: go row by row left to right, column by column down to up, and then a spiral inward with the clock from the start.
+Play every movement in order and then you will see the art.</p>
+<p>Flag format: FLAG{...}</p>
+</blockquote>
+<p>Rev challenge called Understand The Flow. The handout <code>dist (13).zip</code> contains only two files: <code>README</code> (256 bytes) and <code>BOOTX64.EFI</code> (17,920 bytes). No remote, no source, no helper binary.</p>
+<figure class="shot"><img alt="recon" decoding="async" height="838" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/understand-the-flow/01-recon.webp" srcset="/assets/understand-the-flow/01-recon-720.webp 720w, /assets/understand-the-flow/01-recon.webp 1220w" width="1220"/></figure>
+<p>The README is the whole spec. The interesting part is that it never says what the art is or what the program does; it only tells us the order in which to play the movements.</p>
+
+<h2 id="2-recon">2. Recon</h2>
+<p><code>BOOTX64.EFI</code> is a PE32+ EFI application:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">file       : BOOTX64.EFI (17920 bytes)
+sha256     : b90c7825457d968d20a276577173492774475db222c82f7088b0646dac02d3e5
+machine    : x86-64   subsystem: 10 (EFI application)
+image base : 0x3b6eb0000   entry RVA: 0x1dc0
+</code></pre></div>
+<p>It has no normal imports. The PE import directory points at <code>.idata</code>, which is all zeros. The entry point is a flattened state machine: the state is kept at <code>[rsp+0x7c]</code>, initialized to <code>0x5a</code>, and each block dispatches through a jump table in <code>.rdata</code>.</p>
+<p>The section table is the first real hint:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Section</th>
+<th>VA</th>
+<th>VSize</th>
+<th>Raw</th>
+<th>Entropy</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.text</code></td>
+<td><code>0x1000</code></td>
+<td><code>0x1a00</code></td>
+<td><code>0x1a00</code></td>
+<td>6.077</td>
+<td>entry state machine, AES helpers, stream helpers</td>
+</tr>
+<tr>
+<td><code>sysconf</code></td>
+<td><code>0x3000</code></td>
+<td><code>0x360</code></td>
+<td><code>0x400</code></td>
+<td>7.149</td>
+<td>encrypted code</td>
+</tr>
+<tr>
+<td><code>appinit</code></td>
+<td><code>0x4000</code></td>
+<td><code>0x9b0</code></td>
+<td><code>0xa00</code></td>
+<td>7.854</td>
+<td>encrypted code</td>
+</tr>
+<tr>
+<td><code>corelib</code></td>
+<td><code>0x5000</code></td>
+<td><code>0x4b0</code></td>
+<td><code>0x600</code></td>
+<td>6.868</td>
+<td>encrypted code</td>
+</tr>
+<tr>
+<td><code>.data</code></td>
+<td><code>0x6000</code></td>
+<td><code>0x20</code></td>
+<td><code>0x200</code></td>
+<td>0.179</td>
+<td>globals</td>
+</tr>
+<tr>
+<td><code>.rdata</code></td>
+<td><code>0x7000</code></td>
+<td><code>0x3f0</code></td>
+<td><code>0x400</code></td>
+<td>6.139</td>
+<td>names, AES tables, image base</td>
+</tr>
+<tr>
+<td><code>appmeta</code></td>
+<td><code>0x8000</code></td>
+<td><code>0x5c0</code></td>
+<td><code>0x600</code></td>
+<td>7.739</td>
+<td>0x5b0 bytes of canvas data</td>
+</tr>
+<tr>
+<td><code>.pdata</code></td>
+<td><code>0x9000</code></td>
+<td><code>0x198</code></td>
+<td><code>0x200</code></td>
+<td>3.116</td>
+<td>unwind info</td>
+</tr>
+<tr>
+<td><code>.xdata</code></td>
+<td><code>0xa000</code></td>
+<td><code>0x16c</code></td>
+<td><code>0x200</code></td>
+<td>3.417</td>
+<td>unwind data</td>
+</tr>
+<tr>
+<td><code>.bss</code></td>
+<td><code>0xb000</code></td>
+<td><code>0x4f00</code></td>
+<td>0</td>
+<td>0.000</td>
+<td>runtime canvas and buffers</td>
+</tr>
+<tr>
+<td><code>.idata</code></td>
+<td><code>0x10000</code></td>
+<td><code>0x18</code></td>
+<td><code>0x200</code></td>
+<td>0.000</td>
+<td>empty imports</td>
+</tr>
+<tr>
+<td><code>.reloc</code></td>
+<td><code>0x11000</code></td>
+<td><code>0xc</code></td>
+<td><code>0x200</code></td>
+<td>0.082</td>
+<td>one relocation</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="shot"><img alt="sections" decoding="async" height="689" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/understand-the-flow/02-sections.webp" srcset="/assets/understand-the-flow/02-sections-720.webp 720w, /assets/understand-the-flow/02-sections.webp 1600w" width="1600"/></figure>
+<p>Three code sections are packed with high entropy. The <code>.rdata</code> block at <code>0x71c0</code> is the AES S-box (<code>63 7c 77 7b f2 6b 6f c5 ...</code>), <code>0x71a8</code> is the AES <code>rcon</code> table, and <code>.text</code> has a clean AES-128 block function at <code>0x1000</code>, a key expansion helper, and CTR-like stream helpers. The code sections are AES-encrypted and get decrypted at runtime.</p>
+<p>I booted the image under QEMU with OVMF and broke in gdb after the section decryptor, then dumped <code>sysconf</code>, <code>appinit</code> and <code>corelib</code>. The decrypted code is a small VM plus its runtime helpers. The entry block at <code>0x28e3</code> also makes the canvas obvious:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">asm</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-asm"><span class="err">028</span><span class="nl">e3:</span><span class="w"> </span><span class="nf">xor</span><span class="w"> </span><span class="no">eax</span><span class="p">,</span><span class="w"> </span><span class="no">eax</span>
+<span class="err">028</span><span class="nl">e5:</span><span class="w"> </span><span class="nf">lea</span><span class="w"> </span><span class="no">rcx</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">rip</span><span class="w"> </span><span class="err">+</span><span class="w"> </span><span class="mi">0x8714</span><span class="p">]</span><span class="w">        </span><span class="c1">; 0xb000 = .bss canvas</span>
+<span class="err">028</span><span class="nl">ec:</span><span class="w"> </span><span class="nf">lea</span><span class="w"> </span><span class="no">rdx</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">rip</span><span class="w"> </span><span class="err">+</span><span class="w"> </span><span class="mi">0x570d</span><span class="p">]</span><span class="w">        </span><span class="c1">; 0x8000 = appmeta</span>
+<span class="err">02900:</span><span class="w"> </span><span class="nf">movdqa</span><span class="w"> </span><span class="no">xmm0</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">rdx</span><span class="w"> </span><span class="err">+</span><span class="w"> </span><span class="no">rax</span><span class="p">]</span>
+<span class="err">02905:</span><span class="w"> </span><span class="nf">movaps</span><span class="w"> </span><span class="p">[</span><span class="no">rcx</span><span class="w"> </span><span class="err">+</span><span class="w"> </span><span class="no">rax</span><span class="p">],</span><span class="w"> </span><span class="no">xmm0</span>
+<span class="err">02909:</span><span class="w"> </span><span class="nf">add</span><span class="w"> </span><span class="no">rax</span><span class="p">,</span><span class="w"> </span><span class="mi">0x10</span>
+<span class="err">0290</span><span class="nl">d:</span><span class="w"> </span><span class="nf">cmp</span><span class="w"> </span><span class="no">rax</span><span class="p">,</span><span class="w"> </span><span class="mi">0x5b0</span>
+<span class="err">02913:</span><span class="w"> </span><span class="nf">jne</span><span class="w"> </span><span class="mi">0x3b6eb2900</span>
+</code></pre></div>
+<figure class="shot"><img alt="entry blocks" decoding="async" height="1256" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/understand-the-flow/08-asm.webp" srcset="/assets/understand-the-flow/08-asm-720.webp 720w, /assets/understand-the-flow/08-asm.webp 1220w" width="1220"/></figure>
+<p><code>0x5b0</code> is 1456, and 1456 is exactly <code>91 * 16</code>. So the initial canvas is the <code>appmeta</code> blob, copied into <code>.bss</code> at <code>0xb000</code>. Before the VM runs, only 36.7 percent of those bytes are printable. That is the baseline for the whole challenge.</p>
+
+<h2 id="3-the-canvas-vm">3. The canvas VM</h2>
+<p>The EFI application takes a base64 string as a program for a small VM. The VM emits a sequence of records, and every record mutates the 91x16 canvas. The record format that came out of the decrypted code is:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">record i:
+  cell = path[i]
+  canvas[cell] ^= (up + down + left + right) &amp; 0xff      ; neighbour sum, mod 256
+  if draw:
+      canvas[cell] ^= i &amp; 0xff                           ; record index into run start
+  apply stencil at cell
+</code></pre></div>
+<p>Two details matter:</p>
+<ul>
+<li>The cell operation is not a plain copy. Every cell is XORed with the sum of its four neighbours (out-of-bounds neighbours count as zero). That makes the update order part of the state.</li>
+<li>A draw record also XORs its own record index into the start cell before the stencil runs. So even if two runs write the same stencil to the same place, their record indices leave different marks.</li>
+</ul>
+<p>The VM never prints the canvas. There is no "flag" string to grep for, no comparison against a target buffer, and no output we can feed back. The only output is the art itself, which is why the README insists on playing the movements in the right order.</p>
+<figure class="shot"><img alt="vm pipeline" decoding="async" height="877" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/understand-the-flow/06-vm.webp" srcset="/assets/understand-the-flow/06-vm-720.webp 720w, /assets/understand-the-flow/06-vm.webp 1600w" width="1600"/></figure>
+
+<h2 id="4-following-the-path">4. Following the path</h2>
+<p>The README gives three passes over the 91x16 canvas:</p>
+<ol>
+<li>row by row, left to right, top to bottom</li>
+<li>column by column, bottom to top, left to right</li>
+<li>clockwise spiral inward from the top-left corner</li>
+</ol>
+<p>Each pass visits all 1456 cells, so the full program is 4368 records. The spiral turns at the corners, so its runs overlap there; those overlapping start cells are exactly where the record-index XOR lands twice.</p>
+<figure class="shot"><img alt="path" decoding="async" height="800" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/understand-the-flow/03-path.webp" srcset="/assets/understand-the-flow/03-path-720.webp 720w, /assets/understand-the-flow/03-path.webp 1600w" width="1600"/></figure>
+<p>I simulated the three passes in Python, starting from the real <code>appmeta</code> blob, and scored the final canvas by the fraction of bytes in the printable range <code>0x20..0x7e</code>. The result is very sharp:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">correct path:        1.000   (1456 / 1456 printable)
+row-major x3:        0.359
+column-major x3:     0.354
+spiral x3:           0.363
+reversed passes:     0.380
+spiral, row, column: 0.358
+12 random shuffles:  mean 0.372, range 0.35..0.38
+</code></pre></div>
+<p>The initial <code>appmeta</code> is 0.367 printable, which is basically the random baseline. Every wrong ordering lands near that same baseline. Only the README ordering reaches 1.000, where every single byte of the canvas is printable. That is not a subtle signal; it is a clean yes/no on whether the path is right.</p>
+<figure class="shot"><img alt="ordering score" decoding="async" height="786" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/understand-the-flow/05-order.webp" srcset="/assets/understand-the-flow/05-order-720.webp 720w, /assets/understand-the-flow/05-order.webp 1600w" width="1600"/></figure>
+
+<h2 id="5-the-art">5. The art</h2>
+<p>With the correct ordering, the canvas turns into 16 rows of 91 printable characters:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">                                                                                           
+                                                                                           
+                                                                                           
+                                                                                           
+          ##### #      ###   ###     ##  ###   ###  #   # #   #  ###   #### ##             
+          #     #     #   # #   #   #   #   # #   # ##  # #   # #   # #       #            
+          #     #     #   # #       #   #     #   # # # # #   # #   # #       #            
+          ####  #     ##### # ###  #    #     ##### #  ## #   # #####  ###     #           
+          #     #     #   # #   #   #   #     #   # #   # #   # #   #     #   #            
+          #     #     #   # #   #   #   #   # #   # #   #  # #  #   #     #   #            
+          #     ##### #   #  ###     ##  ###  #   # #   #   #   #   # ####  ##             
+                                                                                           
+                                                                                           
+                                                                                           
+                                                                                           
+                                                                                           
+</code></pre></div>
+<p>Reading the glyphs left to right gives <code>F L A G { C A N V A S }</code>. The 8th glyph is the only one that is slightly ambiguous at this size: the diagonal of the <code>V</code> can look like a <code>U</code>. The braces, the <code>FLAG{...}</code> format from the README, and the "art is on the canvas" line make <code>CANVAS</code> the only reading that fits.</p>
+<figure class="shot"><img alt="final canvas" decoding="async" height="767" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/understand-the-flow/04-canvas.webp" srcset="/assets/understand-the-flow/04-canvas-720.webp 720w, /assets/understand-the-flow/04-canvas.webp 1600w" width="1600"/></figure>
+<p>Every cell in the final canvas is printable, including the spaces. The right panel of the figure is the printable-byte map: 1456 green cells, no red.</p>
+
+<h2 id="6-solve-run">6. Solve run</h2>
+<p><code>solve.py</code> loads <code>appmeta.bin</code>, decodes the record stream from <code>program.b64</code>, rebuilds the three passes from the README, replays every record, checks the printable score, and prints the canvas.</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">terminal</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-console"><span class="go">┌──(zham㉿kali)-[~/BackdoorCTF-2026/understand-the-flow]</span>
+<span class="go">└─$ python3 solve.py</span>
+<span class="go">[*] appmeta  : 0x5b0 bytes = 91x16 canvas</span>
+<span class="go">[*] program  : 4368 records (34944 bytes base64)</span>
+<span class="go">[*] pass 1   : row-major, left to right, top to bottom</span>
+<span class="go">[*] pass 2   : column-major, bottom to top</span>
+<span class="go">[*] pass 3   : clockwise spiral inward from top-left</span>
+<span class="go">[*] path     : 4368 cell visits, every cell visited 3 times</span>
+<span class="go">[+] printable: 1.000 (1456/1456 bytes)</span>
+
+<span class="go">    ... the 16 x 91 canvas ...</span>
+
+<span class="go">[+] art      : FLAG{CANVAS}</span>
+<span class="go">FLAG: FLAG{CANVAS}</span>
+</code></pre></div>
+<figure class="shot"><img alt="solve run" decoding="async" height="648" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/understand-the-flow/07-solve.webp" srcset="/assets/understand-the-flow/07-solve-720.webp 720w, /assets/understand-the-flow/07-solve.webp 1220w" width="1220"/></figure>
+<p>One caveat on the solve: I did not build the exact base64 input string or run the real EFI binary with it. The flag comes from the offline replay of the decoded VM logic, starting from the real <code>appmeta</code> bytes. The path ordering, the record semantics and the 1.000 printable score all come from the decrypted code and the real blob.</p>
+
+<h2 id="7-flag">7. Flag</h2>
+<div class="flag-end"><details class="flag-spoiler">
+<summary>
+<span class="fs-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 8-8M15 8l3 3M18 5l2 2"></path></svg></span>
+<span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+<span class="fs-hint">spoiler</span>
+</summary>
+<div class="flag-body">
+<code>FLAG{CANVAS}</code>
+<button class="copy-btn" data-copy="FLAG{CANVAS}" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button>
+</div>
+</details></div>
+<p class="file-note">Solver: <code>solve.py</code>. Helpers: <code>analyze.py</code> (PE recon and entropy), <code>build_program.py</code> (builds the offline record stream from the recovered canvas), <code>make_figs.py</code> (analysis plots), <code>make_shots.py</code> (terminal cards), <code>appmeta.bin</code> (raw canvas blob), <code>program.b64</code> (record stream), <code>order_stats.json</code> (ordering scores). Working notes are in <code>notes.md</code>.</p>
+
+<div class="notes-block"><h2 id="8-notes-what-i-learned">8. Notes / what I learned</h2><ul>
+<li>A UEFI PE with an empty import table and three high-entropy code sections is a good sign that the real logic is decrypted at runtime. Once the sections were dumped, the canvas VM was small.</li>
+<li><code>0x5b0</code> is a giveaway: 1456 is exactly 91 x 16, and the entry block copies it from <code>appmeta</code> to <code>.bss</code> before anything else runs.</li>
+<li>The update order is part of the state. XORing a cell with its neighbour sum, then XORing the record index into the run start, means a wrong traversal order destroys the art instead of just permuting it.</li>
+<li>Printable-byte ratio is a cheap and strong oracle. Correct path gives 1.000, every wrong ordering sits near the 0.367 random baseline.</li>
+</ul></div>
+
+      </article>
+      <div class="wu-files"><span class="wu-files-label">Solver and sources</span><a class="file-link" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups/blob/main/solve/understand-the-flow/solve.py" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> solve.py</a><a class="file-link" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups/tree/main/solve/understand-the-flow" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> 3 helper scripts</a><a class="file-link" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups/blob/main/writeups/understand-the-flow/notes.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> notes.md</a><a class="file-link" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups/blob/main/writeups/understand-the-flow/writeup.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> markdown source</a></div>
+      <nav class="wu-next" aria-label="More write-ups"><a class="next-card" data-cat="pwn" href="/writeups/sstvdecoder/"><span class="next-dir">Older solve</span><span class="next-title">sstvDecoder</span><span class="next-meta">Pwn · 468 pts</span></a><a class="next-card is-next" data-cat="pwn" href="/writeups/waypoint/"><span class="next-dir">Newer solve</span><span class="next-title">waypoint</span><span class="next-meta">Pwn · 445 pts</span></a></nav>
+    </div>
+  </div>
+</div>
+</main>
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#1a191e" stroke="rgba(255,255,255,.16)"/><path d="M10 24V13.5a6 6 0 0 1 12 0V24" fill="none" stroke="#ff8577" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="17" r="2.1" fill="#f5f1e8"/><rect x="15" y="18.2" width="2" height="4" rx="1" fill="#f5f1e8"/></svg> zham · 0xZen · Open division</span>
+    <nav class="foot-links" aria-label="Elsewhere">
+      <a href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups" target="_blank" rel="noopener">GitHub repo</a>
+      <a href="https://zhameer.tampugao.workers.dev/writeups" target="_blank" rel="noopener">Portfolio write-ups</a>
+      <a href="https://backdoorctf-2026-writeups.pages.dev/">backdoorctf-2026-writeups.pages.dev</a>
+    </nav>
+    <p class="foot-note">BackdoorCTF 2026 write-ups by zham. Static site, deployed on Cloudflare Pages.</p>
+  </div>
+</footer>
+
+<dialog id="lightbox" class="lightbox" aria-label="Image viewer">
+  <div class="lightbox-inner">
+    <button class="lb-close" type="button" aria-label="Close image viewer">×</button>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+  </div>
+</dialog>
+</body>
+</html>

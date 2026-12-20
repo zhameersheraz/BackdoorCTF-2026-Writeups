@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NO HO HO · BackdoorCTF 2026 write-up · zham</title>
+<meta name="description" content="A decoy escrow PIN and ten CSI fingerprints from the calibration files. Misc, 439 pts, 178 solves at BackdoorCTF 2026.">
+<link rel="canonical" href="https://backdoorctf-2026-writeups.pages.dev/writeups/no-ho-ho/">
+<meta name="theme-color" content="#0f0f11">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="BackdoorCTF 2026 write-ups">
+<meta property="og:title" content="NO HO HO · BackdoorCTF 2026 write-up · zham">
+<meta property="og:description" content="A decoy escrow PIN and ten CSI fingerprints from the calibration files. Misc, 439 pts, 178 solves at BackdoorCTF 2026.">
+<meta property="og:url" content="https://backdoorctf-2026-writeups.pages.dev/writeups/no-ho-ho/">
+<meta property="og:image" content="https://backdoorctf-2026-writeups.pages.dev/assets/og/no-ho-ho.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="NO HO HO · BackdoorCTF 2026 write-up · zham">
+<meta name="twitter:description" content="A decoy escrow PIN and ten CSI fingerprints from the calibration files. Misc, 439 pts, 178 solves at BackdoorCTF 2026.">
+<meta name="twitter:image" content="https://backdoorctf-2026-writeups.pages.dev/assets/og/no-ho-ho.jpg">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/code.css">
+<script src="/assets/site.js" defer></script>
+</head>
+<body class="page-writeup c-misc">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="BackdoorCTF 2026 write-ups, home">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#1a191e" stroke="rgba(255,255,255,.16)"/><path d="M10 24V13.5a6 6 0 0 1 12 0V24" fill="none" stroke="#ff8577" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="17" r="2.1" fill="#f5f1e8"/><rect x="15" y="18.2" width="2" height="4" rx="1" fill="#f5f1e8"/></svg>
+        <span class="brand-text"><b>BackdoorCTF 2026</b><small>write-ups by zham</small></span>
+      </a>
+      <nav class="pillnav" id="pillnav" aria-label="Main"><a href="/#board">Board</a><a href="/#receipt">Receipt</a><a href="/#about">About</a></nav>
+      <div class="topbar-actions">
+        <a class="ghost-btn" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><span>GitHub</span></a>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="pillnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+<main id="main">
+<div class="wu-top">
+  <div class="wrap">
+    <header class="wu-hero c-misc">
+      <a class="crumb" href="/#board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> All write-ups</a>
+      <div class="wu-tags">
+        <span class="tag tag-misc">Misc</span>
+        <span class="wu-pts">439 pts</span>
+        <span class="wu-solves">178 solves</span>
+        <span class="wu-date">Dec 20, 2026 · 3:09 AM</span>
+      </div>
+      <h1>NO HO HO</h1>
+      <p class="wu-hook">A decoy escrow PIN and ten CSI fingerprints from the calibration files.</p>
+      <details class="flag-spoiler">
+  <summary>
+    <span class="fs-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M15 8l3 3M18 5l2 2"/></svg></span>
+    <span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+    <span class="fs-hint">spoiler</span>
+  </summary>
+  <div class="flag-body">
+    <code>flag{h0_h0_h0_y0u_g0_t0_n1c3_l157_f0r_n3x7_t3n_y34rs}</code>
+    <button class="copy-btn" type="button" data-copy="flag{h0_h0_h0_y0u_g0_t0_n1c3_l157_f0r_n3x7_t3n_y34rs}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="copy-label">Copy</span></button>
+  </div>
+</details>
+    </header>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="wu-layout">
+    <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li class="toc-h2"><a href="#1-what-we-got">1. What we got</a></li><li class="toc-h2"><a href="#2-the-system-files">2. The system files</a></li><li class="toc-h2"><a href="#3-the-escrow-pin-is-a-decoy">3. The escrow PIN is a decoy</a></li><li class="toc-h2"><a href="#4-simulate_user-and-phy_ring0">4. simulate_user and phy_ring0</a></li><li class="toc-h2"><a href="#5-ten-fingerprints">5. Ten fingerprints</a></li><li class="toc-h2"><a href="#6-geometry-from-the-calibration-files">6. Geometry from the calibration files</a></li><li class="toc-h2"><a href="#7-solve-run">7. Solve run</a></li><li class="toc-h2"><a href="#8-flag">8. Flag</a></li><li class="toc-h2"><a href="#9-notes-what-i-learned">9. Notes / what I learned</a></li></ol></aside>
+    <div>
+      <details class="toc-mobile"><summary>On this page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol><li class="toc-h2"><a href="#1-what-we-got">1. What we got</a></li><li class="toc-h2"><a href="#2-the-system-files">2. The system files</a></li><li class="toc-h2"><a href="#3-the-escrow-pin-is-a-decoy">3. The escrow PIN is a decoy</a></li><li class="toc-h2"><a href="#4-simulate_user-and-phy_ring0">4. simulate_user and phy_ring0</a></li><li class="toc-h2"><a href="#5-ten-fingerprints">5. Ten fingerprints</a></li><li class="toc-h2"><a href="#6-geometry-from-the-calibration-files">6. Geometry from the calibration files</a></li><li class="toc-h2"><a href="#7-solve-run">7. Solve run</a></li><li class="toc-h2"><a href="#8-flag">8. Flag</a></li><li class="toc-h2"><a href="#9-notes-what-i-learned">9. Notes / what I learned</a></li></ol></details>
+      <article class="prose">
+<h2 id="1-what-we-got">1. What we got</h2>
+<blockquote>
+<p>It's Christmas Eve, and Santa is stuck on the roof! This chimney's smart lock is engaged with a 3-attempt lockout. Connect to the terminal, inspect the system files, figure out the 6-digit access PIN, and unlock the chimney so Christmas can go on.</p>
+</blockquote>
+<p>Misc, 466 points, 134 solves, author <code>lime_for_snake</code>. Endpoint: <code>nc 136.71.32.116 6005</code>.</p>
+<p>Connecting drops into a fake diagnostic shell <code>diag@chimney-lock:/$</code> with a read-only tree: <code>ls, cd, pwd, cat, head, tail, stat, xxd, base64, clear, exit</code>, plus <code>simulate_user</code> ("Run user keypad interaction") and <code>unlock &lt;PIN&gt;</code>. Three attempts, and the config says a lockout rotates the session PIN and resets the filesystem.</p>
+<figure class="shot"><img alt="recon" decoding="async" height="1149" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/no-ho-ho/01-recon.webp" srcset="/assets/no-ho-ho/01-recon-720.webp 720w, /assets/no-ho-ho/01-recon.webp 1120w" width="1120"/></figure>
+
+<h2 id="2-the-system-files">2. The system files</h2>
+<p>The filesystem is a synthetic device tree for "NO HO HO OS 2.4.12-eve". The interesting files are the hardware calibration tables:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/etc/chimneylock</code></td>
+<td>pin_length 6, max_failed_attempts 3, lockout_action rotate_session_pin_and_reset_fs</td>
+</tr>
+<tr>
+<td><code>/etc/security/se_policy</code></td>
+<td>pin_digits 6, max_attempts 3, on_lockout zeroize_session_and_rotate_pin, touch_coord_masking true</td>
+</tr>
+<tr>
+<td><code>/lib/firmware/brcm/nvram_cal</code></td>
+<td>BCM43455: rxchain 7 (3 RX), txchain 1, band5g_mhz 5240, lna0/1/2_pos_um = (5000,-10000), (39000,-10000), (5000,40000), pa_pos_um (22000,-15000)</td>
+</tr>
+<tr>
+<td><code>/etc/board/rev2_cal</code></td>
+<td>pcb_eps_eff 3.42, ch_skew_mm 12.0,21.4,31.7, lna_gain_db 14.5,14.5,14.5</td>
+</tr>
+<tr>
+<td><code>/etc/board/enclosure_map</code></td>
+<td>panel_origin_offset_mm 2.5,-4.5, cover_glass_thickness_mm 1.10</td>
+</tr>
+<tr>
+<td><code>/system/ui/input_map</code></td>
+<td>lcd_density_dpi 420, cols_px [180,360,540], rows_px [400,580,760,940], keys 1-9,*0#</td>
+</tr>
+<tr>
+<td><code>/lib/firmware/brcm/fw_manifest</code></td>
+<td>capture_cap 10</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="shot"><img alt="calib" decoding="async" height="1968" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/no-ho-ho/02-calib.webp" srcset="/assets/no-ho-ho/02-calib-720.webp 720w, /assets/no-ho-ho/02-calib.webp 1120w" width="1120"/></figure>
+<p>Two things stand out: the 420 dpi key grid, the panel offset and the three LNA positions at 5240 MHz are exactly the inputs of a 3-antenna phase (CSI) model, and <code>capture_cap: 10</code> tells us <code>simulate_user</code> gives 10 captures per connection.</p>
+
+<h2 id="3-the-escrow-pin-is-a-decoy">3. The escrow PIN is a decoy</h2>
+<p><code>/var/log/security/se_escrow</code> is a scrypt envelope (n=8192, r=8, p=1) and <code>/etc/security/se_escrow_backup</code> is the matching decryptor: scrypt(pin) splits into enc_key and mac_key, HMAC-SHA256 checks nonce+ct, then a SHA-256 counter keystream decrypts the JSON. A 6-digit PIN is 1,000,000 candidates, so it can be checked offline. A small OpenCL brute forcer found <code>891225</code> in a few minutes:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">{'device': 'chimney-lock-01', 'escrow_pin': '891225', 'status': 'VALID'}
+</code></pre></div>
+<p>Sending <code>unlock 891225</code> on a fresh connection is rejected ("oh you are going to naughty list", latch_audit records UNLOCK_DENIED attempts=1). The escrow PIN is an offline recovery value, not the live session PIN: with <code>rotate_session_pin_and_reset_fs</code>, every connection gets a fresh random 6-digit PIN, so the escrow value only burns one of the three attempts.</p>
+<figure class="shot"><img alt="escrow" decoding="async" height="708" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/no-ho-ho/03-escrow.webp" srcset="/assets/no-ho-ho/03-escrow-720.webp 720w, /assets/no-ho-ho/03-escrow.webp 1120w" width="1120"/></figure>
+
+<h2 id="4-simulate_user-and-phy_ring0">4. simulate_user and phy_ring0</h2>
+<p><code>simulate_user</code> appends to logs in <code>/var/log</code>, <code>/var/spool/mqtt</code> and <code>/proc/interrupts</code>. Most are fixed decoys, identical in every session: <code>opt_amb</code> (prox/lux lines), <code>mems_fifo</code> (ICM-42688 accel records), <code>rail_samp0</code> (a smooth ramp), <code>flue_therm</code>, <code>apdu_spool</code> (6 AES-GCM frames per call, key not on disk), <code>pub_queue</code> (JSON with a digest), interrupts.</p>
+<p>The only PIN-dependent file is <code>/var/log/vendor/phy_ring0</code>: 24-byte records made of a float32 timestamp, u32 <code>0x62a0b</code>, a u32 noise field (<code>0x35bd6</code> plus small jitter) and three complex int16 (I/Q per RX chain). One call appends ~590-660 records and the file is cumulative. The timestamp step doubles on every call and the gap between calls grows exponentially, but in normalized time every call replays the same waveform: home, six keypad dwells, home.</p>
+<figure class="shot"><img alt="logs" decoding="async" height="1338" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/no-ho-ho/04-logs.webp" srcset="/assets/no-ho-ho/04-logs-720.webp 720w, /assets/no-ho-ho/04-logs.webp 1120w" width="1120"/></figure>
+
+<h2 id="5-ten-fingerprints">5. Ten fingerprints</h2>
+<p>With <code>z1 = c1*conj(c0)</code> and <code>z2 = c2*conj(c0)</code> the random common phase per record cancels. Averaging unit phasors over the 10 calls on 300 normalized bins gives a clean trajectory (|R| around 0.99) with 8 plateaus: home, 6 digit dwells, home. Single calls are noisy and the transition timing jitters a little, so the coherence |R| dips between dwells and stays near 1.0 on the plateaus.</p>
+<figure class="shot"><img alt="trajectory" decoding="async" height="1101" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/no-ho-ho/09-trajectory.webp" srcset="/assets/no-ho-ho/09-trajectory-720.webp 720w, /assets/no-ho-ho/09-trajectory.webp 1600w" width="1600"/></figure>
+<p>The dwells sit on a grid at bin <code>15 + 39*j</code> (offset 16.5 after aligning the smoothed speed minima). Taking the mean unit phasor in a +-6 bin window around each digit dwell over 7 captured sessions gives 42 points that collapse into 10 clusters (circular distance under 22 deg). Each cluster is one key; colors are sessions and stars are the cluster centers.</p>
+<figure class="shot"><img alt="clusters" decoding="async" height="896" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/no-ho-ho/10-clusters.webp" srcset="/assets/no-ho-ho/10-clusters-720.webp 720w, /assets/no-ho-ho/10-clusters.webp 1470w" width="1470"/></figure>
+<p>The numbers behind the clusters:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">K0: ( -98.3,  -85.7) n=7     K5: (-100.0,   34.1) n=4
+K1: (-162.9, -175.4) n=7     K6: (-150.9,  -53.9) n=4
+K2: ( -99.9,   -7.5) n=6     K7: ( -92.8, -178.7) n=2
+K3: ( -32.4,  169.3) n=5     K8: (-142.3,   44.8) n=2
+K4: ( -50.3, -112.8) n=4     K9: ( -62.3,  -36.9) n=1
+</code></pre></div>
+<p>All ten digits appear; <code>*</code> and <code>#</code> never do. The middle <code>ph1</code> group has 4 clusters (a full column of 4 rows), the other two have 3 each, which already lines up with the 3x4 keypad: middle column = 2,5,8,0, left = 1,4,7, right = 3,6,9.</p>
+<figure class="shot"><img alt="dwells" decoding="async" height="876" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/no-ho-ho/05-dwells.webp" srcset="/assets/no-ho-ho/05-dwells-720.webp 720w, /assets/no-ho-ho/05-dwells.webp 1120w" width="1120"/></figure>
+
+<h2 id="6-geometry-from-the-calibration-files">6. Geometry from the calibration files</h2>
+<p>The relative phases are the difference of the phases seen by each RX chain for a finger at key position <code>P</code>:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">phi_i(P) = -360 * (d_i / lambda0 + skew_i / lambda_eff)
+lambda0   = 299.792458 / 5.24                  = 57.2123 mm   (band5g_mhz 5240)
+lambda_eff = lambda0 / sqrt(pcb_eps_eff)       = 30.9369 mm   (pcb_eps_eff 3.42)
+d_i        = hypot(P - lna_i)                                  (nvram_cal lna positions)
+skew       = 12.0, 21.4, 31.7 mm                               (ch_skew_mm)
+ph1 = phi_1 - phi_0,  ph2 = phi_2 - phi_0
+</code></pre></div>
+<p>Key positions come from <code>input_map</code> and <code>enclosure_map</code> (420 dpi, 25.4/420 mm per px, plus the panel origin offset):</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">x = cols_px * 25.4/420 + 2.5 = 13.386, 24.271, 35.157 mm
+y = rows_px * 25.4/420 - 4.5 = 19.690, 30.576, 41.462, 52.348 mm
+</code></pre></div>
+<p>Left panel: the 3x4 key grid and the three RX LNAs on the board in mm, dashed lines are the distances d_i from key 5. Right panel: the relative phases those positions predict for all 12 keys.</p>
+<figure class="shot"><img alt="setup" decoding="async" height="691" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/no-ho-ho/08-setup.webp" srcset="/assets/no-ho-ho/08-setup-720.webp 720w, /assets/no-ho-ho/08-setup.webp 1600w" width="1600"/></figure>
+<p>The air path uses the free-space wavelength and the PCB feed skew is converted with the effective wavelength; both the sign (negative) and that split came out of the fit. With zero free parameters the 12 keys predict:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">key 1: (-162.0,-173.4)   key 2: ( -95.2, 177.3)   key 3: ( -31.5, 168.3)
+key 4: (-150.6, -47.9)   key 5: ( -98.4, -81.6)   key 6: ( -47.7,-109.9)
+key 7: (-143.0,  45.3)   key 8: (-100.4,  -5.1)   key 9: ( -58.8, -43.9)
+key *: (-137.7,  72.7)   key 0: (-101.9,  37.4)   key #: ( -66.6,   1.5)
+</code></pre></div>
+<p>Matching the 10 clusters to the 12 predicted keys (Hungarian on circular distance) gives a unique one-to-one assignment: errors 0.9 to 7.8 deg, rms 4.23 deg, and every cluster has a 27+ deg margin to its second-nearest key.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Cluster</th>
+<th>Key</th>
+<th>Predicted</th>
+<th>Error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(-98.3, -85.7)</td>
+<td>5</td>
+<td>(-98.4, -81.6)</td>
+<td>4.1</td>
+</tr>
+<tr>
+<td>(-162.9, -175.4)</td>
+<td>1</td>
+<td>(-162.0, -173.4)</td>
+<td>2.2</td>
+</tr>
+<tr>
+<td>(-99.9, -7.5)</td>
+<td>8</td>
+<td>(-100.4, -5.1)</td>
+<td>2.5</td>
+</tr>
+<tr>
+<td>(-32.4, 169.3)</td>
+<td>3</td>
+<td>(-31.5, 168.3)</td>
+<td>1.4</td>
+</tr>
+<tr>
+<td>(-50.3, -112.8)</td>
+<td>6</td>
+<td>(-47.7, -109.9)</td>
+<td>3.8</td>
+</tr>
+<tr>
+<td>(-100.0, 34.1)</td>
+<td>0</td>
+<td>(-101.9, 37.4)</td>
+<td>3.8</td>
+</tr>
+<tr>
+<td>(-150.9, -53.9)</td>
+<td>4</td>
+<td>(-150.6, -47.9)</td>
+<td>6.0</td>
+</tr>
+<tr>
+<td>(-92.8, -178.7)</td>
+<td>2</td>
+<td>(-95.2, 177.3)</td>
+<td>4.7</td>
+</tr>
+<tr>
+<td>(-142.3, 44.8)</td>
+<td>7</td>
+<td>(-143.0, 45.3)</td>
+<td>0.9</td>
+</tr>
+<tr>
+<td>(-62.3, -36.9)</td>
+<td>9</td>
+<td>(-58.8, -43.9)</td>
+<td>7.8</td>
+</tr>
+</tbody>
+</table></div>
+<p>The plot below is the same assignment visually: red dots are the measured clusters, open squares are the predicted keys (0 free parameters), and arrows are the Hungarian assignment. ph2 is shown mod 360 in [0,360), so keys 1 (-173.4 deg) and 2 (+177.3 deg), which sit on opposite sides of the wrap in raw coordinates, appear next to each other near 180.</p>
+<figure class="shot"><img alt="mapping" decoding="async" height="924" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/no-ho-ho/11-mapping.webp" srcset="/assets/no-ho-ho/11-mapping-720.webp 720w, /assets/no-ho-ho/11-mapping.webp 1470w" width="1470"/></figure>
+<figure class="shot"><img alt="geometry" decoding="async" height="1023" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/no-ho-ho/06-geometry.webp" srcset="/assets/no-ho-ho/06-geometry-720.webp 720w, /assets/no-ho-ho/06-geometry.webp 1120w" width="1120"/></figure>
+
+<h2 id="7-solve-run">7. Solve run</h2>
+<p><code>solve.py</code> connects, calls <code>simulate_user</code> 10 times, reads <code>base64 var/log/vendor/phy_ring0</code> after each call, splits the cumulative stream into the 10 per-call chunks, averages unit phasors at 300 bins, finds the dwell grid offset by minimizing smoothed speed at <code>o + 39*j</code>, measures each digit window, maps it to the nearest predicted digit and sends <code>unlock &lt;PIN&gt;</code> in the same connection.</p>
+<p>The decoder was checked on the 7 previously captured sessions first: <code>callsA</code> 582711, <code>callsC</code> 536710, <code>callsD</code> 486383, <code>callsE</code> 845443, <code>callsF</code> 510158, <code>callsG</code> 608215, <code>calls</code> 630591. Two live runs gave PINs 391912 and 818969, both unlocked on the first attempt.</p>
+<figure class="shot"><img alt="solve" decoding="async" height="582" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/no-ho-ho/07-solve.webp" srcset="/assets/no-ho-ho/07-solve-720.webp 720w, /assets/no-ho-ho/07-solve.webp 1120w" width="1120"/></figure>
+
+<h2 id="8-flag">8. Flag</h2>
+<div class="flag-end"><details class="flag-spoiler">
+<summary>
+<span class="fs-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 8-8M15 8l3 3M18 5l2 2"></path></svg></span>
+<span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+<span class="fs-hint">spoiler</span>
+</summary>
+<div class="flag-body">
+<code>flag{h0_h0_h0_y0u_g0_t0_n1c3_l157_f0r_n3x7_t3n_y34rs}</code>
+<button class="copy-btn" data-copy="flag{h0_h0_h0_y0u_g0_t0_n1c3_l157_f0r_n3x7_t3n_y34rs}" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button>
+</div>
+</details></div>
+<p class="file-note">Solver: <code>solve.py</code> (attached). <code>analyze.py</code> prints the per-session dwells and the 10 clusters, <code>geom.py</code> prints the 12-key prediction table and the assignment, <code>make_figs.py</code> draws the analysis plots. Working notes are in <code>notes.md</code>.</p>
+<div class="notes-block"><h2 id="9-notes-what-i-learned">9. Notes / what I learned</h2><ul>
+<li>The escrow PIN is a decoy; the real PIN lives for one connection only, and three misses rotate it and wipe the logs.</li>
+<li>The calibration files are the handout: every constant for the CSI model sits in a different file, and <code>touch_coord_masking</code> explains why coordinates never show up in the logs.</li>
+<li>Relative phase wraps at +-180 and keys 1 and 2 sit on opposite sides of the wrap, so everything uses circular distance.</li>
+</ul></div>
+
+      </article>
+      <div class="wu-files"><span class="wu-files-label">Solver and sources</span><a class="file-link" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups/blob/main/solve/no-ho-ho/solve.py" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> solve.py</a><a class="file-link" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups/tree/main/solve/no-ho-ho" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> 5 helper scripts</a><a class="file-link" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups/blob/main/writeups/no-ho-ho/notes.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> notes.md</a><a class="file-link" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups/blob/main/writeups/no-ho-ho/writeup.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> markdown source</a></div>
+      <nav class="wu-next" aria-label="More write-ups"><a class="next-card" data-cat="rev" href="/writeups/tetris/"><span class="next-dir">Older solve</span><span class="next-title">tetris</span><span class="next-meta">Rev · 250 pts</span></a><a class="next-card is-next" data-cat="rev" href="/writeups/fun-n-games/"><span class="next-dir">Newer solve</span><span class="next-title">fun-n-games</span><span class="next-meta">Rev · 338 pts</span></a></nav>
+    </div>
+  </div>
+</div>
+</main>
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#1a191e" stroke="rgba(255,255,255,.16)"/><path d="M10 24V13.5a6 6 0 0 1 12 0V24" fill="none" stroke="#ff8577" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="17" r="2.1" fill="#f5f1e8"/><rect x="15" y="18.2" width="2" height="4" rx="1" fill="#f5f1e8"/></svg> zham · 0xZen · Open division</span>
+    <nav class="foot-links" aria-label="Elsewhere">
+      <a href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups" target="_blank" rel="noopener">GitHub repo</a>
+      <a href="https://zhameer.tampugao.workers.dev/writeups" target="_blank" rel="noopener">Portfolio write-ups</a>
+      <a href="https://backdoorctf-2026-writeups.pages.dev/">backdoorctf-2026-writeups.pages.dev</a>
+    </nav>
+    <p class="foot-note">BackdoorCTF 2026 write-ups by zham. Static site, deployed on Cloudflare Pages.</p>
+  </div>
+</footer>
+
+<dialog id="lightbox" class="lightbox" aria-label="Image viewer">
+  <div class="lightbox-inner">
+    <button class="lb-close" type="button" aria-label="Close image viewer">×</button>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+  </div>
+</dialog>
+</body>
+</html>

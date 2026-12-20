@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clearloom · BackdoorCTF 2026 write-up · zham</title>
+<meta name="description" content="An edge/Flask path mismatch, an SSRF and a uSVP lattice for the seal. Web, 452 pts, 157 solves at BackdoorCTF 2026.">
+<link rel="canonical" href="https://backdoorctf-2026-writeups.pages.dev/writeups/clearloom/">
+<meta name="theme-color" content="#0f0f11">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="BackdoorCTF 2026 write-ups">
+<meta property="og:title" content="Clearloom · BackdoorCTF 2026 write-up · zham">
+<meta property="og:description" content="An edge/Flask path mismatch, an SSRF and a uSVP lattice for the seal. Web, 452 pts, 157 solves at BackdoorCTF 2026.">
+<meta property="og:url" content="https://backdoorctf-2026-writeups.pages.dev/writeups/clearloom/">
+<meta property="og:image" content="https://backdoorctf-2026-writeups.pages.dev/assets/og/clearloom.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Clearloom · BackdoorCTF 2026 write-up · zham">
+<meta name="twitter:description" content="An edge/Flask path mismatch, an SSRF and a uSVP lattice for the seal. Web, 452 pts, 157 solves at BackdoorCTF 2026.">
+<meta name="twitter:image" content="https://backdoorctf-2026-writeups.pages.dev/assets/og/clearloom.jpg">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/code.css">
+<script src="/assets/site.js" defer></script>
+</head>
+<body class="page-writeup c-web">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="BackdoorCTF 2026 write-ups, home">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#1a191e" stroke="rgba(255,255,255,.16)"/><path d="M10 24V13.5a6 6 0 0 1 12 0V24" fill="none" stroke="#ff8577" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="17" r="2.1" fill="#f5f1e8"/><rect x="15" y="18.2" width="2" height="4" rx="1" fill="#f5f1e8"/></svg>
+        <span class="brand-text"><b>BackdoorCTF 2026</b><small>write-ups by zham</small></span>
+      </a>
+      <nav class="pillnav" id="pillnav" aria-label="Main"><a href="/#board">Board</a><a href="/#receipt">Receipt</a><a href="/#about">About</a></nav>
+      <div class="topbar-actions">
+        <a class="ghost-btn" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><span>GitHub</span></a>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="pillnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+<main id="main">
+<div class="wu-top">
+  <div class="wrap">
+    <header class="wu-hero c-web">
+      <a class="crumb" href="/#board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> All write-ups</a>
+      <div class="wu-tags">
+        <span class="tag tag-web">Web</span>
+        <span class="wu-pts">452 pts</span>
+        <span class="wu-solves">157 solves</span>
+        <span class="wu-date">Dec 20, 2026 · 7:19 PM</span>
+      </div>
+      <h1>Clearloom</h1>
+      <p class="wu-hook">An edge/Flask path mismatch, an SSRF and a uSVP lattice for the seal.</p>
+      <details class="flag-spoiler">
+  <summary>
+    <span class="fs-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M15 8l3 3M18 5l2 2"/></svg></span>
+    <span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+    <span class="fs-hint">spoiler</span>
+  </summary>
+  <div class="flag-body">
+    <code>flag{th3_cl34n_r00m_w4s_n3v3r_cl34n}</code>
+    <button class="copy-btn" type="button" data-copy="flag{th3_cl34n_r00m_w4s_n3v3r_cl34n}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="copy-label">Copy</span></button>
+  </div>
+</details>
+    </header>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="wu-layout">
+    <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li class="toc-h2"><a href="#1-what-we-got">1. What we got</a></li><li class="toc-h2"><a href="#2-the-front-door-edge-rule-vs-flask-route">2. The front door: edge rule vs Flask route</a></li><li class="toc-h2"><a href="#3-bypass-2-the-registry-allowlist">3. Bypass 2: the registry allowlist</a></li><li class="toc-h2"><a href="#4-the-coordinator-and-the-verbose-reconcile">4. The coordinator and the verbose reconcile</a></li><li class="toc-h2"><a href="#5-the-seal-and-the-lwe-instance">5. The seal and the LWE instance</a></li><li class="toc-h2"><a href="#6-recovering-s-with-usvp-and-bkz">6. Recovering s with uSVP and BKZ</a></li><li class="toc-h2"><a href="#7-solve-run">7. Solve run</a></li><li class="toc-h2"><a href="#8-flag">8. Flag</a></li><li class="toc-h2"><a href="#9-notes-what-i-learned">9. Notes / what I learned</a></li></ol></aside>
+    <div>
+      <details class="toc-mobile"><summary>On this page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol><li class="toc-h2"><a href="#1-what-we-got">1. What we got</a></li><li class="toc-h2"><a href="#2-the-front-door-edge-rule-vs-flask-route">2. The front door: edge rule vs Flask route</a></li><li class="toc-h2"><a href="#3-bypass-2-the-registry-allowlist">3. Bypass 2: the registry allowlist</a></li><li class="toc-h2"><a href="#4-the-coordinator-and-the-verbose-reconcile">4. The coordinator and the verbose reconcile</a></li><li class="toc-h2"><a href="#5-the-seal-and-the-lwe-instance">5. The seal and the LWE instance</a></li><li class="toc-h2"><a href="#6-recovering-s-with-usvp-and-bkz">6. Recovering s with uSVP and BKZ</a></li><li class="toc-h2"><a href="#7-solve-run">7. Solve run</a></li><li class="toc-h2"><a href="#8-flag">8. Flag</a></li><li class="toc-h2"><a href="#9-notes-what-i-learned">9. Notes / what I learned</a></li></ol></details>
+      <article class="prose">
+<h2 id="1-what-we-got">1. What we got</h2>
+<blockquote>
+<p>Clearloom pools every advertiser's conversions and hands each one back a noised total. One number never leaves: the house benchmark, sealed by the coordinator and logged for the operator console only. The console sits behind the same front door as everything else, and that door is too forgiving. Get the benchmark. The network gets you most of the way. The seal you open yourself.</p>
+</blockquote>
+<p>Web challenge, 471 points, 123 solves, author <code>s1nn3r</code>, target <code>http://136.71.2.216:7000</code>.</p>
+<p><code>clearloom-handout.zip</code> has five files:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">clearloom/requirements.txt      68 B
+clearloom/server.py         15144 B
+clearloom/attest_seal.py     1854 B
+clearloom/validate.py        1494 B
+</code></pre></div>
+<p>So we get the advertiser API source, the registry URL validator, and the unseal helper. No coordinator source, no static bundle. The description is a map: the console is behind the same front door, the network gets you most of the way, and the seal is the last step.</p>
+<figure class="shot"><img alt="recon" decoding="async" height="561" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/clearloom/01-recon.webp" srcset="/assets/clearloom/01-recon-720.webp 720w, /assets/clearloom/01-recon.webp 1120w" width="1120"/></figure>
+<p>The SPA bundle (<code>/assets/index-D-Su3_3f.js</code>) lists the routes: <code>/api/v2/register</code>, <code>/login</code>, <code>/logout</code>, <code>/me</code>, <code>/campaigns</code>, <code>/campaigns/&lt;id&gt;/reports</code>, <code>/batches</code>, <code>/jobs</code>, and <code>/api/v2/operator/attestations/import</code>. The operator console screen simply POSTs <code>{}</code> to that last route and treats a 403 as "restricted".</p>
+<p>The site is a small advertiser dashboard. It opens on a sign in / register card, then has Overview, Campaigns, Operator console and Settings. I created a throwaway advertiser account through the register form and landed on the empty overview:</p>
+<figure class="shot"><img alt="web login" decoding="async" height="800" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/clearloom/web-01-login.webp" srcset="/assets/clearloom/web-01-login-720.webp 720w, /assets/clearloom/web-01-login.webp 1280w" width="1280"/></figure>
+<figure class="shot"><img alt="web register" decoding="async" height="800" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/clearloom/web-02-register.webp" srcset="/assets/clearloom/web-02-register-720.webp 720w, /assets/clearloom/web-02-register.webp 1280w" width="1280"/></figure>
+<figure class="shot"><img alt="web overview" decoding="async" height="800" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/clearloom/web-03-overview.webp" srcset="/assets/clearloom/web-03-overview-720.webp 720w, /assets/clearloom/web-03-overview.webp 1280w" width="1280"/></figure>
+
+<h2 id="2-the-front-door-edge-rule-vs-flask-route">2. The front door: edge rule vs Flask route</h2>
+<p>The interesting part is a comment in <code>server.py</code>, right above the operator handler:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">python</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-python"><span class="c1">#   Authorization for the operator area is enforced at the edge (path-scoped rule</span>
+<span class="c1">#   guarding the operator routes); this handler requires an authenticated session.</span>
+<span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/api/v2/operator/attestations/import"</span><span class="p">)</span>
+<span class="nd">@require_session</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">operator_import</span><span class="p">():</span>
+</code></pre></div>
+<p>The edge has a path-scoped rule for the operator area, and Flask itself only checks <code>@require_session</code>. So the edge is looking at the literal path, while Flask routes on the decoded path. Percent-encoding the slashes should make the two disagree.</p>
+<p>In the UI, clicking Operator console as an advertiser shows the gate: the import card is marked <code>operator-only</code> and the status is <code>Unavailable</code>. That warning comes from the SPA's check POST returning 403.</p>
+<figure class="shot"><img alt="web console" decoding="async" height="800" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/clearloom/web-04-console.webp" srcset="/assets/clearloom/web-04-console-720.webp 720w, /assets/clearloom/web-04-console.webp 1280w" width="1280"/></figure>
+<p>The SPA never displays the benchmark or the flag anywhere. The operator console only has that restricted/open status card, no import form and no result view, and the bundle only exists in the coordinator's JSON response. Even there the flag is <code>sealed_flag</code> ciphertext, so it only becomes readable after <code>s</code> is recovered and <code>unseal</code> runs locally.</p>
+<p>I registered a normal advertiser account, then tried both spellings:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">POST /api/v2/operator/attestations/import            -&gt; 403 {"error":"forbidden"}
+POST /api/v2/operator%2fattestations%2fimport         -&gt; 400 {"error":"target_not_allowed"}
+</code></pre></div>
+<p>The 403 is the edge rule. The 400 is Flask's <code>operator_import</code> running with my advertiser session, validating the URL. The <code>target_not_allowed</code> also confirms the allowlist check is reachable.</p>
+<figure class="shot"><img alt="bypass" decoding="async" height="246" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/clearloom/03-bypass.webp" srcset="/assets/clearloom/03-bypass-720.webp 720w, /assets/clearloom/03-bypass.webp 1120w" width="1120"/></figure>
+<p>The handler rate limits imports at 30 per minute per user, which is generous enough. It records each job in <code>import_jobs</code>, calls <code>validate_registry_url(url)</code>, then <code>fetch_registry(url, payload)</code>, and relays the result.</p>
+
+<h2 id="3-bypass-2-the-registry-allowlist">3. Bypass 2: the registry allowlist</h2>
+<p><code>validate.py</code> is short:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">python</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-python"><span class="n">parsed</span> <span class="o">=</span> <span class="n">urlparse</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">parsed</span><span class="o">.</span><span class="n">scheme</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"http"</span><span class="p">,</span> <span class="s2">"https"</span><span class="p">):</span>
+    <span class="k">return</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">"unsupported_scheme"</span>
+<span class="n">host</span> <span class="o">=</span> <span class="n">parsed</span><span class="o">.</span><span class="n">hostname</span>
+<span class="k">if</span> <span class="n">host</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">REGISTRY_ALLOWLIST</span><span class="p">:</span>
+    <span class="k">return</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">"target_not_allowed"</span>
+<span class="k">return</span> <span class="kc">True</span><span class="p">,</span> <span class="n">host</span>
+
+<span class="n">resp</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">json</span><span class="o">=</span><span class="n">payload</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="n">FETCH_TIMEOUT</span><span class="p">,</span> <span class="n">allow_redirects</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="o">...</span><span class="p">)</span>
+</code></pre></div>
+<p>The validator parses the URL with <code>urllib.parse</code>, but <code>fetch_registry</code> hands the raw string to <code>requests</code>. Those two do not agree on this URL:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">http://coord:8002\@registry.clearloom-attest.example/../healthz
+</code></pre></div>
+<p><code>urlparse</code> reads the netloc as <code>coord:8002\@registry.clearloom-attest.example</code> and takes everything after the <code>@</code> as the hostname, so <code>parsed.hostname</code> is <code>registry.clearloom-attest.example</code>, which is in the allowlist. <code>requests</code> prepares the request as <code>http://coord:8002/healthz</code>: it connects to the internal coordinator on port 8002 and sends the POST to <code>/healthz</code>. The <code>..</code> disappears during URL normalization.</p>
+<figure class="shot"><img alt="validate" decoding="async" height="771" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/clearloom/02-validate.webp" srcset="/assets/clearloom/02-validate-720.webp 720w, /assets/clearloom/02-validate.webp 1120w" width="1120"/></figure>
+<figure class="shot"><img alt="ssrf" decoding="async" height="733" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/clearloom/08-ssrf.webp" srcset="/assets/clearloom/08-ssrf-720.webp 720w, /assets/clearloom/08-ssrf.webp 1600w" width="1600"/></figure>
+<p>So the whole internal coordinator is reachable through the import feature. I scanned a few paths with the same trick:</p>
+<ul>
+<li><code>/aggregate</code> returns a noised total and a DP histogram, nothing useful on its own.</li>
+<li><code>/healthz</code> returns 405 <code>method_not_allowed</code> on POST, which proves the request landed on the coordinator.</li>
+<li><code>/reconcile</code> returns the interesting one.</li>
+</ul>
+
+<h2 id="4-the-coordinator-and-the-verbose-reconcile">4. The coordinator and the verbose reconcile</h2>
+<p><code>POST /reconcile</code> with <code>{}</code> returns the default <code>ledger_delta</code> profile, plus a very helpful <code>supported_modes</code> object:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">json</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-json"><span class="nt">"supported_modes"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nt">"profiles"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"ledger_delta"</span><span class="p">,</span><span class="w"> </span><span class="s2">"bucket_rollup"</span><span class="p">,</span><span class="w"> </span><span class="s2">"noised_summary"</span><span class="p">,</span><span class="w"> </span><span class="s2">"dp_histogram"</span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"verbose"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"field"</span><span class="p">:</span><span class="w"> </span><span class="s2">"mode"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"mode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"attestation_verify"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"note"</span><span class="p">:</span><span class="w"> </span><span class="s2">"attestation verification; emits the registry attestation bundle. Not selectable via reconcile_profile."</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>That is the "network gets you most of the way" hint. Trying <code>reconcile_profile: attestation_verify</code> gives <code>unknown reconcile_profile</code>, and <code>{"mode":"attestation_verify"}</code> without a subject gives <code>subject_required</code>. With a subject:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">{"mode": "attestation_verify", "subject": "benchmark"}
+</code></pre></div>
+<p>the coordinator returns <code>status: attested</code> and an <code>attestation_bundle</code> inside <code>registry_response.registry_response</code>. The outer <code>_audit</code> block also carries two flag-shaped decoys:</p>
+<ul>
+<li><code>benchmark_ref: "flag{not_here_keep_reducing}"</code></li>
+<li><code>continuation_token: "8ba16aa04c11ba1542b4"</code>, with a note saying to submit it to <code>/api/v2/registry/continue</code>. Doing that returns <code>{"benchmark":"flag{audit_trail_is_not_the_benchmark}","status":"audit_trail_finalized"}</code>.</li>
+</ul>
+<p>Both are obviously not the benchmark. The real one is <code>sealed_flag</code> in the bundle, and the challenge description already told us the seal has to be opened by hand.</p>
+<figure class="shot"><img alt="reconcile" decoding="async" height="435" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/clearloom/04-reconcile.webp" srcset="/assets/clearloom/04-reconcile-720.webp 720w, /assets/clearloom/04-reconcile.webp 1120w" width="1120"/></figure>
+<p>The bundle fields:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">n = 100, m = 130, q = 1048583, e_bound = 16, scheme = "lwe"
+A : 130 x 100 matrix
+b : 130 values
+sealed_flag : {"ct": 72 hex chars, "tag": 32 hex chars}
+</code></pre></div>
+<p><code>subject: "benchmark"</code> is deterministic across calls, and other subjects produce a different bundle with a different <code>sealed_flag</code>. The bundle for <code>benchmark</code> is saved as <code>bundle_raw.json</code>.</p>
+
+<h2 id="5-the-seal-and-the-lwe-instance">5. The seal and the LWE instance</h2>
+<p><code>attest_seal.py</code> tells us exactly what the secret is and how the flag is sealed:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">python</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">serialize</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">struct</span><span class="o">.</span><span class="n">pack</span><span class="p">(</span><span class="s2">"&gt;H"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="p">))</span> <span class="o">+</span> <span class="sa">b</span><span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">struct</span><span class="o">.</span><span class="n">pack</span><span class="p">(</span><span class="s2">"b"</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">s</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_key_nonce</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+    <span class="n">material</span> <span class="o">=</span> <span class="n">HKDF</span><span class="p">(</span><span class="n">algorithm</span><span class="o">=</span><span class="n">SHA256</span><span class="p">(),</span> <span class="n">length</span><span class="o">=</span><span class="mi">44</span><span class="p">,</span> <span class="n">salt</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                    <span class="n">info</span><span class="o">=</span><span class="sa">b</span><span class="s2">"clearloom-attest-seal-v1"</span><span class="p">)</span><span class="o">.</span><span class="n">derive</span><span class="p">(</span><span class="n">serialize</span><span class="p">(</span><span class="n">s</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">material</span><span class="p">[:</span><span class="mi">32</span><span class="p">],</span> <span class="n">material</span><span class="p">[</span><span class="mi">32</span><span class="p">:</span><span class="mi">44</span><span class="p">]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">unseal</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">ct</span><span class="p">,</span> <span class="n">tag</span><span class="p">):</span>
+    <span class="n">key</span><span class="p">,</span> <span class="n">nonce</span> <span class="o">=</span> <span class="n">_key_nonce</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">ChaCha20Poly1305</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="o">.</span><span class="n">decrypt</span><span class="p">(</span><span class="n">nonce</span><span class="p">,</span> <span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="n">ct</span><span class="p">)</span> <span class="o">+</span> <span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="n">tag</span><span class="p">),</span> <span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+<p>So <code>s</code> is a list of <code>n = 100</code> integers in <code>{-1, 0, 1}</code>, and the bundle is an LWE instance:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">b_i = &lt;A_i, s&gt; + e_i  (mod q),   |e_i| &lt;= 16,   q = 1048583
+</code></pre></div>
+<p>With <code>n = 100</code>, <code>m = 130</code> and <code>q</code> around 2^20, this is small enough for a lattice attack. Recover <code>s</code>, call <code>unseal</code>, and the Poly1305 tag either verifies or it does not.</p>
+
+<h2 id="6-recovering-s-with-usvp-and-bkz">6. Recovering s with uSVP and BKZ</h2>
+<p>I used the primal uSVP embedding. For the first <code>m'</code> samples, the basis rows are:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">rows 0..n-1      :  ( scale * e_j , A column j )
+rows n..n+m'-1   :  ( 0           , q * e_i    )
+row n+m'         :  ( 0           , b          , M )
+</code></pre></div>
+<p>The combination <code>sum_j s_j * row_j - row_emb</code> gives <code>(scale*s, A*s - b, -M) = (scale*s, -e, -M)</code>, which has norm <code>sqrt(scale^2 * |s|^2 + |e|^2 + M^2)</code>. With <code>scale = 12</code>, <code>M = 10</code>, <code>m' = 33</code>, the dimension is <code>d = 100 + 33 + 1 = 134</code> and the target norm is <code>145.3</code>. The Gaussian heuristic at that dimension is about 553, so the target is well inside the unique-SVP regime. A lattice-estimator check put BKZ-10 (delta about 1.016) in range at <code>d = 134</code>.</p>
+<p>I first tried all 130 samples with <code>M = 140</code>. That gave <code>d = 231</code>, target norm 197.8, and much slower reduction. Cutting to 33 samples and using the smaller embedding made the target shorter and the lattice small enough to solve in a few seconds.</p>
+<figure class="shot"><img alt="lattice" decoding="async" height="723" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/clearloom/10-lattice.webp" srcset="/assets/clearloom/10-lattice-720.webp 720w, /assets/clearloom/10-lattice.webp 1600w" width="1600"/></figure>
+<p>There is no local gcc, fplll or NTL here, and <code>fpylll</code>/<code>cypari2</code> had no wheels for this Python, so I wrote the reduction in C++ (<code>bkz_v2.cpp</code>) and ran it on tio.run's <code>cpp-gcc</code>:</p>
+<ul>
+<li><code>__int128</code> rows and <code>long double</code> Gram-Schmidt.</li>
+<li>LLL with delta 0.75, then a pass with delta 0.99.</li>
+<li>BKZ tours with block size <code>beta = 10</code>, enumeration capped at 300000 nodes, delta 0.99.</li>
+<li>When a block enumeration finds a shorter combination, <code>make_unimodular</code> builds the unimodular transform via extended-GCD completion, applies it to the block, runs local LLL, and refreshes the GSO.</li>
+<li>Each row is checked as a candidate <code>s</code>: first <code>n</code> coordinates must be divisible by <code>scale</code> with quotient in <code>{-1, 0, 1}</code>, then the centered residuals against all samples must be at most <code>e_bound</code>. Both signs are tested.</li>
+</ul>
+<p>A few bugs cost time before the run was clean: the unimodular matrix was not preserving the first row, the GSO swap did not update the stored <code>bs</code> vectors, and the checker only tried one sign. After fixing those, the run was:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">LLL0 done t=0.562485
+LLL099 done t=3.36521
+tour 1 changed=1 ins=88 minnorm=2302.18 t=3.95288
+FOUND tour=2 k=110 maxe=16 ins=156 t=4.32084
+S: 1 -1 0 1 1 -1 0 1 0 0 -1 0 1 1 1 0 0 -1 0 -1 0 -1 0 -1 ...
+Real time: 6.013 s
+</code></pre></div>
+<p>LLL alone left the shortest row at norm 2302.18. BKZ tour 1 made 88 insertions; early in tour 2, at block <code>k = 110</code>, the target row showed up. The <code>S:</code> line is the full 100-coordinate secret.</p>
+<figure class="shot"><img alt="bkz" decoding="async" height="729" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/clearloom/11-bkz.webp" srcset="/assets/clearloom/11-bkz-720.webp 720w, /assets/clearloom/11-bkz.webp 1600w" width="1600"/></figure>
+<figure class="shot"><img alt="solver" decoding="async" height="351" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/clearloom/05-lattice.webp" srcset="/assets/clearloom/05-lattice-720.webp 720w, /assets/clearloom/05-lattice.webp 1120w" width="1120"/></figure>
+<p>Checking <code>s</code> against all 130 samples, not just the 33 used in the lattice, gives a maximum centered residual of 16, exactly the bound:</p>
+<figure class="shot"><img alt="lwe" decoding="async" height="644" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/clearloom/09-lwe.webp" srcset="/assets/clearloom/09-lwe-720.webp 720w, /assets/clearloom/09-lwe.webp 1600w" width="1600"/></figure>
+
+<h2 id="7-solve-run">7. Solve run</h2>
+<p>The full chain, from the advertiser SPA to the unsealed flag:</p>
+<figure class="shot"><img alt="chain" decoding="async" height="908" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/clearloom/07-chain.webp" srcset="/assets/clearloom/07-chain-720.webp 720w, /assets/clearloom/07-chain.webp 1600w" width="1600"/></figure>
+<p><code>solve.py</code> does the whole chain: registers a session, sends the encoded operator import with the SSRF URL for <code>/reconcile</code> with <code>{"mode":"attestation_verify","subject":"benchmark"}</code>, extracts the bundle, builds the 134-dimensional input, sends <code>bkz_v2.cpp</code> to tio.run, parses the <code>S:</code> line, verifies all 130 residuals, and calls <code>unseal</code>.</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">terminal</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-console"><span class="go">┌──(zham㉿kali)-[~/BackdoorCTF-2026/clearloom]</span>
+<span class="go">└─$ python solve.py</span>
+<span class="go">[*] got bundle n=100 m=130 q=1048583 sealed_flag=3c2346261321aac4...</span>
+<span class="go">[*] recovered secret (100 coords)</span>
+<span class="go">[*] max residual over all 130 samples: 16 (bound 16)</span>
+</code></pre></div>
+<figure class="shot"><img alt="solve" decoding="async" height="204" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/clearloom/06-solve.webp" srcset="/assets/clearloom/06-solve-720.webp 720w, /assets/clearloom/06-solve.webp 1120w" width="1120"/></figure>
+
+<h2 id="8-flag">8. Flag</h2>
+<div class="flag-end"><details class="flag-spoiler">
+<summary>
+<span class="fs-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 8-8M15 8l3 3M18 5l2 2"></path></svg></span>
+<span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+<span class="fs-hint">spoiler</span>
+</summary>
+<div class="flag-body">
+<code>flag{th3_cl34n_r00m_w4s_n3v3r_cl34n}</code>
+<button class="copy-btn" data-copy="flag{th3_cl34n_r00m_w4s_n3v3r_cl34n}" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button>
+</div>
+</details></div>
+<p class="file-note">Solver: <code>solve.py</code>. Helpers: <code>bkz_v2.cpp</code> (C++ LLL+BKZ), <code>run_lwe.py</code> (builds the lattice input and runs it on TIO), <code>probe.py</code> and <code>live_probe.py</code> (session, edge bypass, SSRF), <code>tio_submit.py</code>, <code>make_shots.py</code>, <code>make_figs.py</code>. Data: <code>bundle_raw.json</code>, <code>solution.json</code>, <code>lwe33_33.txt</code>, <code>flag.txt</code>, and the <code>*_out.txt</code> logs. Working notes are in <code>notes.md</code>.</p>
+
+<div class="notes-block"><h2 id="9-notes-what-i-learned">9. Notes / what I learned</h2><ul>
+<li>The comment in <code>server.py</code> said operator authorization is enforced at the edge, and the Flask handler only had <code>@require_session</code>. Percent-encoded slashes route to the same Flask view without matching the edge's literal path rule.</li>
+<li><code>urlparse</code> and <code>requests</code> disagree on <code>http://host:port\@allowlisted/..</code>: the validator should build the request from the parsed components and pin the host, not pass the raw string to the HTTP client.</li>
+<li>The verbose <code>supported_modes</code> hint in <code>/reconcile</code> is the intended path; <code>_audit.benchmark_ref</code> and the <code>/api/v2/registry/continue</code> response are both decoys.</li>
+<li>For this uSVP embedding, dimension and embedding size matter more than raw BKZ strength: 33 samples, <code>M = 10</code>, <code>d = 134</code> puts the target at norm 145.3 against a 553 Gaussian heuristic, and BKZ-10 finds it in tour 2.</li>
+</ul></div>
+
+      </article>
+      <div class="wu-files"><span class="wu-files-label">Solver and sources</span><a class="file-link" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups/blob/main/solve/clearloom/solve.py" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> solve.py</a><a class="file-link" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups/tree/main/solve/clearloom" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> 6 helper scripts</a><a class="file-link" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups/blob/main/writeups/clearloom/notes.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> notes.md</a><a class="file-link" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups/blob/main/writeups/clearloom/writeup.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> markdown source</a></div>
+      <nav class="wu-next" aria-label="More write-ups"><a class="next-card" data-cat="misc" href="/writeups/out-of-scope/"><span class="next-dir">Older solve</span><span class="next-title">Out of Scope</span><span class="next-meta">Misc · 391 pts</span></a></nav>
+    </div>
+  </div>
+</div>
+</main>
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#1a191e" stroke="rgba(255,255,255,.16)"/><path d="M10 24V13.5a6 6 0 0 1 12 0V24" fill="none" stroke="#ff8577" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="17" r="2.1" fill="#f5f1e8"/><rect x="15" y="18.2" width="2" height="4" rx="1" fill="#f5f1e8"/></svg> zham · 0xZen · Open division</span>
+    <nav class="foot-links" aria-label="Elsewhere">
+      <a href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups" target="_blank" rel="noopener">GitHub repo</a>
+      <a href="https://zhameer.tampugao.workers.dev/writeups" target="_blank" rel="noopener">Portfolio write-ups</a>
+      <a href="https://backdoorctf-2026-writeups.pages.dev/">backdoorctf-2026-writeups.pages.dev</a>
+    </nav>
+    <p class="foot-note">BackdoorCTF 2026 write-ups by zham. Static site, deployed on Cloudflare Pages.</p>
+  </div>
+</footer>
+
+<dialog id="lightbox" class="lightbox" aria-label="Image viewer">
+  <div class="lightbox-inner">
+    <button class="lb-close" type="button" aria-label="Close image viewer">×</button>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+  </div>
+</dialog>
+</body>
+</html>

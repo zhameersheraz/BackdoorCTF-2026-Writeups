@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://backdoorctf-2026-writeups.pages.dev/sitemap.xml

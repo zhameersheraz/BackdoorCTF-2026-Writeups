@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Out of Scope · BackdoorCTF 2026 write-up · zham</title>
+<meta name="description" content="A C2PA hash exclusion, a hidden halftone bitmap and a 2048-bit time-lock. Misc, 391 pts, 236 solves at BackdoorCTF 2026.">
+<link rel="canonical" href="https://backdoorctf-2026-writeups.pages.dev/writeups/out-of-scope/">
+<meta name="theme-color" content="#0f0f11">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="BackdoorCTF 2026 write-ups">
+<meta property="og:title" content="Out of Scope · BackdoorCTF 2026 write-up · zham">
+<meta property="og:description" content="A C2PA hash exclusion, a hidden halftone bitmap and a 2048-bit time-lock. Misc, 391 pts, 236 solves at BackdoorCTF 2026.">
+<meta property="og:url" content="https://backdoorctf-2026-writeups.pages.dev/writeups/out-of-scope/">
+<meta property="og:image" content="https://backdoorctf-2026-writeups.pages.dev/assets/og/out-of-scope.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Out of Scope · BackdoorCTF 2026 write-up · zham">
+<meta name="twitter:description" content="A C2PA hash exclusion, a hidden halftone bitmap and a 2048-bit time-lock. Misc, 391 pts, 236 solves at BackdoorCTF 2026.">
+<meta name="twitter:image" content="https://backdoorctf-2026-writeups.pages.dev/assets/og/out-of-scope.jpg">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/code.css">
+<script src="/assets/site.js" defer></script>
+</head>
+<body class="page-writeup c-misc">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="BackdoorCTF 2026 write-ups, home">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#1a191e" stroke="rgba(255,255,255,.16)"/><path d="M10 24V13.5a6 6 0 0 1 12 0V24" fill="none" stroke="#ff8577" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="17" r="2.1" fill="#f5f1e8"/><rect x="15" y="18.2" width="2" height="4" rx="1" fill="#f5f1e8"/></svg>
+        <span class="brand-text"><b>BackdoorCTF 2026</b><small>write-ups by zham</small></span>
+      </a>
+      <nav class="pillnav" id="pillnav" aria-label="Main"><a href="/#board">Board</a><a href="/#receipt">Receipt</a><a href="/#about">About</a></nav>
+      <div class="topbar-actions">
+        <a class="ghost-btn" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><span>GitHub</span></a>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="pillnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+<main id="main">
+<div class="wu-top">
+  <div class="wrap">
+    <header class="wu-hero c-misc">
+      <a class="crumb" href="/#board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> All write-ups</a>
+      <div class="wu-tags">
+        <span class="tag tag-misc">Misc</span>
+        <span class="wu-pts">391 pts</span>
+        <span class="wu-solves">236 solves</span>
+        <span class="wu-date">Dec 20, 2026 · 5:19 PM</span>
+      </div>
+      <h1>Out of Scope</h1>
+      <p class="wu-hook">A C2PA hash exclusion, a hidden halftone bitmap and a 2048-bit time-lock.</p>
+      <details class="flag-spoiler">
+  <summary>
+    <span class="fs-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M15 8l3 3M18 5l2 2"/></svg></span>
+    <span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+    <span class="fs-hint">spoiler</span>
+  </summary>
+  <div class="flag-body">
+    <code>flag{c2p4_k3str3l_bl1nd_sp0t_715m}</code>
+    <button class="copy-btn" type="button" data-copy="flag{c2p4_k3str3l_bl1nd_sp0t_715m}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="copy-label">Copy</span></button>
+  </div>
+</details>
+    </header>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="wu-layout">
+    <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li class="toc-h2"><a href="#1-what-we-got">1. What we got</a></li><li class="toc-h2"><a href="#2-recon-the-c2pa-store">2. Recon: the C2PA store</a></li><li class="toc-h3"><a href="#21-the-vault-assertion">2.1 The vault assertion</a></li><li class="toc-h2"><a href="#3-out-of-scope-the-blnd-segment">3. Out of scope: the BLND segment</a></li><li class="toc-h2"><a href="#4-cracking-the-time-lock">4. Cracking the time-lock</a></li><li class="toc-h2"><a href="#5-solve-run">5. Solve run</a></li><li class="toc-h2"><a href="#6-flag">6. Flag</a></li><li class="toc-h2"><a href="#7-notes-what-i-learned">7. Notes / what I learned</a></li></ol></aside>
+    <div>
+      <details class="toc-mobile"><summary>On this page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol><li class="toc-h2"><a href="#1-what-we-got">1. What we got</a></li><li class="toc-h2"><a href="#2-recon-the-c2pa-store">2. Recon: the C2PA store</a></li><li class="toc-h3"><a href="#21-the-vault-assertion">2.1 The vault assertion</a></li><li class="toc-h2"><a href="#3-out-of-scope-the-blnd-segment">3. Out of scope: the BLND segment</a></li><li class="toc-h2"><a href="#4-cracking-the-time-lock">4. Cracking the time-lock</a></li><li class="toc-h2"><a href="#5-solve-run">5. Solve run</a></li><li class="toc-h2"><a href="#6-flag">6. Flag</a></li><li class="toc-h2"><a href="#7-notes-what-i-learned">7. Notes / what I learned</a></li></ol></details>
+      <article class="prose">
+<h2 id="1-what-we-got">1. What we got</h2>
+<p>The card was a Misc challenge (439 pts, 178 solves, author abaddon) called Out of Scope, description "Everything is in scope."</p>
+<p><code>out_of_scope.7z</code> contains two files:</p>
+<ul>
+<li><code>evidence.jpg</code>, 178,702 bytes</li>
+<li><code>root_ca.pem</code>, 704 bytes, a self-signed P-256 root CA: <code>CN=Kestrel Observatory Root CA, O=Kestrel Observatory Imaging</code></li>
+</ul>
+<p>So it is a provenance challenge. The photo carries C2PA content credentials, the root CA is there so we can check the chain, and something in the manifest store is holding a vault.</p>
+<figure class="shot"><img alt="recon" decoding="async" height="1422" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/out-of-scope/01-recon.webp" srcset="/assets/out-of-scope/01-recon-720.webp 720w, /assets/out-of-scope/01-recon.webp 1120w" width="1120"/></figure>
+
+<h2 id="2-recon-the-c2pa-store">2. Recon: the C2PA store</h2>
+<p>The JPEG has two APP11 segments, which are the JPEG XT transport for JUMBF boxes. Each segment payload starts with <code>JP</code>, two bytes <code>02 11</code>, a 4-byte box instance number, and then the box. The continuation segment repeats the 8-byte box header (<code>00 01 4d 7d "jumb"</code>), so when reassembling the stream I had to skip those 8 bytes on every segment after the first. Total: one <code>c2pa</code> superbox of 85,373 bytes.</p>
+<p>Inside are three manifests:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>label</th>
+<th>title</th>
+<th>generator</th>
+<th>signer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>urn:c2pa:8bda74cf-...</code></td>
+<td><code>sky_plate_01.jpg</code></td>
+<td>GIMP 2.10.38</td>
+<td>Ingest Pipeline 02</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>urn:c2pa:a238c0b9-...</code></td>
+<td><code>sky_detail_plate.png</code></td>
+<td>Darktable 4.8.1</td>
+<td>Export Worker 01</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>urn:c2pa:2e447c18-...</code></td>
+<td><code>sky_plate_export.jpg</code></td>
+<td>Darktable 4.8.1</td>
+<td>Export Worker 01</td>
+</tr>
+</tbody>
+</table></div>
+<p>The story is a sky photo that went through an observatory pipeline: the plate was opened in GIMP, then the detail plate was cropped (<code>30,70,340,160</code>), rotated 90 degrees clockwise, colour adjusted and halftoned in Darktable, and finally exported.</p>
+<p>All three <code>c2pa.signature</code> boxes are COSE_Sign1 (tag 18, ES256, detached payload) and all three signatures verify over the claim CBOR with the leaf key in the <code>x5chain</code> header. The leaf certs chain to the root in <code>root_ca.pem</code>, both with EKU <code>1.3.6.1.5.5.7.3.36</code> (document signing) and <code>digitalSignature</code> key usage. The root has no name constraints, which is a nice fit for "everything is in scope".</p>
+<p>Every claim hashed-URI hash is the SHA-256 of the corresponding assertion JUMBF body, and all 15 of them (3 + 5 + 7) match. The vault is in manifest 3 as a gathered assertion, and manifest 3's claim lists all 7 assertions (3 created + 4 gathered), so the vault is inside the signed scope.</p>
+<figure class="shot"><img alt="store" decoding="async" height="805" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/out-of-scope/05-store.webp" srcset="/assets/out-of-scope/05-store-720.webp 720w, /assets/out-of-scope/05-store.webp 1600w" width="1600"/></figure>
+<p><code>c2pa_inspect.py</code> does the parsing, signature checks, hash checks and prints the vault in one go:</p>
+<figure class="shot"><img alt="c2pa" decoding="async" height="876" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/out-of-scope/02-c2pa.webp" srcset="/assets/out-of-scope/02-c2pa-720.webp 720w, /assets/out-of-scope/02-c2pa.webp 1120w" width="1120"/></figure>
+<h3 id="21-the-vault-assertion">2.1 The vault assertion</h3>
+<p><code>org.kestrel.vault</code> is a CBOR map:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">N          = 235891730965098211131128527753249924...  (617 digits, 2048-bit)
+T          = 715000000
+a          = 489871083486872836621962067483082123...  (616 digits)
+cipher     = aes-256-gcm
+ciphertext = 5d141275...3a058a  (50 bytes = 34 B ct + 16 B tag)
+hash       = sha256
+key_format = decimal(x_T) + ':' + seal_token
+nonce      = d28e788770c4ffaa89b7d7b6
+</code></pre></div>
+<p><code>x_T = a^(2^T) mod N</code> is the classic Rivest-Shamir-Wagner time-lock. <code>N</code> is a random 2048-bit semiprime (no small factors, Fermat and Pollard p-1 came up empty), so without <code>phi(N)</code> the only way to <code>x_T</code> is 715,000,000 sequential squarings. The key is <code>sha256(decimal(x_T) + ":" + seal_token)</code> and the flag is the AES-GCM plaintext.</p>
+<p>So there are two unknowns: <code>x_T</code> (just CPU time) and <code>seal_token</code> (somewhere in the evidence).</p>
+
+<h2 id="3-out-of-scope-the-blnd-segment">3. Out of scope: the BLND segment</h2>
+<p>Between the second APP11 segment and the DQT tables there is an APP12 (<code>FFEC</code>) segment of 6,810 bytes that nobody in the C2PA story references:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">42 4c 4e 44 00 a0 01 54 ...   "BLND"  width=160  height=340  + 6,800 bytes
+</code></pre></div>
+<p><code>BLND</code> is a 160x340 raw 1-bit bitmap, MSB first, 1 = ink. And look at manifest 3's <code>c2pa.hash.data</code>:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">exclusions: [(20, 85405), (85425, 6812)]
+</code></pre></div>
+<p>The first exclusion is the whole JUMBF store (<code>20 + 85405 = 85425</code>), the second is exactly the APP12 segment (<code>85425 + 6812 = 92237</code>). I verified that <code>sha256(evidence.jpg with both ranges removed) = ccec4b21...88e</code>, which is the <code>hash.data</code> hash. So the BLND pixels are literally out of scope: they are not covered by the hard binding, while the vault assertion itself is covered by the claim hash <code>d39fcd6d...</code>.</p>
+<figure class="shot"><img alt="scope" decoding="async" height="744" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/out-of-scope/06-scope.webp" srcset="/assets/out-of-scope/06-scope-720.webp 720w, /assets/out-of-scope/06-scope.webp 1600w" width="1600"/></figure>
+<p>What is the bitmap? Manifest 2's <code>c2pa.thumbnail.claim</code> is a 160x340 1-bit PNG of the detail plate (the halftone of the cropped region). BLND is a second, different halftone of the same detail plate: pixel-wise they agree on 76.3% of the bits, and their low-pass images correlate strongly. XOR-ing them (after rotating 90 degrees counter-clockwise to undo the detail plate's <code>rotate_90_cw</code>) leaves the halftone moire plus something burned into the pattern.</p>
+<p>A 3x3 median filter on the XOR makes it readable:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">SEAL TOKEN:
+K3Y_9F2A_7C4B
+</code></pre></div>
+<p>The token line is 13 characters on a 19 px cell grid, centered: <code>K3Y_9F2A_7C4B</code> (K3Y = KEY, then two groups of four hex digits).</p>
+<figure class="shot"><img alt="xor" decoding="async" height="1736" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/out-of-scope/07-xor.webp" srcset="/assets/out-of-scope/07-xor-720.webp 720w, /assets/out-of-scope/07-xor.webp 866w" width="866"/></figure>
+<p><code>extract_token.py</code> reproduces the XOR from the file:</p>
+<figure class="shot"><img alt="token" decoding="async" height="246" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/out-of-scope/03-token.webp" srcset="/assets/out-of-scope/03-token-720.webp 720w, /assets/out-of-scope/03-token.webp 1120w" width="1120"/></figure>
+
+<h2 id="4-cracking-the-time-lock">4. Cracking the time-lock</h2>
+<p>Now for <code>x_T = a^(2^T) mod N</code> with <code>T = 715,000,000</code>.</p>
+<p>A plain gmpy2 loop <code>x = x*x % N</code> measured 2.7 us per squaring (about 32 minutes). OpenSSL's <code>BN_mod_exp</code> with <code>E = 2^T</code> is faster because the whole loop runs in C with Montgomery squaring: about 2.0 us per squaring. One catch: OpenSSL caps BIGNUMs at 2^29 bits, and <code>2^715,000,000</code> needs 715 million bits, so <code>BN_set_bit</code> fails with <code>BN_R_BIGNUM_TOO_LONG</code>. Splitting the exponent works fine:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">T = 400,000,000 + 315,000,000
+x1  = a^(2^400000000) mod N      802.6 s
+x_T = x1^(2^315000000) mod N     646.7 s
+total                            1449.4 s  (~24 min)
+</code></pre></div>
+<p><code>timelock.py</code> drives libcrypto through ctypes, saves <code>x_T</code> to <code>xT.txt</code>, and the result is a 617-digit number starting <code>2231264349254284963423213902683063110532...</code>.</p>
+<figure class="shot"><img alt="timelock" decoding="async" height="759" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/out-of-scope/08-timelock.webp" srcset="/assets/out-of-scope/08-timelock-720.webp 720w, /assets/out-of-scope/08-timelock.webp 1600w" width="1600"/></figure>
+
+<h2 id="5-solve-run">5. Solve run</h2>
+<p><code>solve.py</code> parses the JPEG/JUMBF, pulls the vault, reproduces the BLND XOR, loads <code>x_T</code> from <code>xT.txt</code> (or computes it if missing), derives the key and decrypts:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">python</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-python"><span class="n">key</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">xT</span><span class="si">}</span><span class="s1">:</span><span class="si">{</span><span class="n">SEAL_TOKEN</span><span class="si">}</span><span class="s1">'</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">digest</span><span class="p">()</span>
+<span class="n">pt</span>  <span class="o">=</span> <span class="n">AESGCM</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="o">.</span><span class="n">decrypt</span><span class="p">(</span><span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="n">vault</span><span class="p">[</span><span class="s1">'nonce'</span><span class="p">]),</span> <span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="n">vault</span><span class="p">[</span><span class="s1">'ciphertext'</span><span class="p">]),</span> <span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+<p>Real run:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">[*] vault assertion:
+    cipher     = aes-256-gcm
+    hash       = sha256
+    T          = 715000000
+    key_format = decimal(x_T) + ':' + seal_token
+    nonce      = d28e788770c4ffaa89b7d7b6
+    N          = 235891730965098211131128... (617 digits)
+    a          = 489871083486872836621962... (616 digits)
+[*] seal_token = K3Y_9F2A_7C4B  (from xor_token.png: BLND ^ detail thumbnail)
+[*] x_T = 2231264349254284963423213902683063110532... (617 digits)
+[*] key = sha256(f"{x_T}:K3Y_9F2A_7C4B") = 5b843a72c345607cdf6635b84b872a7372b3d0855ccccefa2e2cbce91a344314
+FLAG: flag{c2p4_k3str3l_bl1nd_sp0t_715m}
+</code></pre></div>
+<figure class="shot"><img alt="solve" decoding="async" height="372" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/out-of-scope/04-solve.webp" srcset="/assets/out-of-scope/04-solve-720.webp 720w, /assets/out-of-scope/04-solve.webp 1120w" width="1120"/></figure>
+
+<h2 id="6-flag">6. Flag</h2>
+<div class="flag-end"><details class="flag-spoiler">
+<summary>
+<span class="fs-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 8-8M15 8l3 3M18 5l2 2"></path></svg></span>
+<span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+<span class="fs-hint">spoiler</span>
+</summary>
+<div class="flag-body">
+<code>flag{c2p4_k3str3l_bl1nd_sp0t_715m}</code>
+<button class="copy-btn" data-copy="flag{c2p4_k3str3l_bl1nd_sp0t_715m}" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button>
+</div>
+</details></div>
+<p class="file-note">Solver: <code>solve.py</code>. Helpers: <code>parse_c2pa.py</code> (APP11 reassembly and JUMBF box tree), <code>dump_cbor.py</code> (all CBOR payloads), <code>c2pa_inspect.py</code> (compact manifest/signature/vault summary), <code>extract_token.py</code> (BLND XOR), <code>timelock.py</code> (OpenSSL time-lock), <code>make_shots.py</code> and <code>make_figs.py</code> (figures). Working notes are in <code>notes.md</code>.</p>
+<div class="notes-block"><h2 id="7-notes-what-i-learned">7. Notes / what I learned</h2><ul>
+<li>C2PA <code>hash.data</code> exclusions are where the "out of scope" bytes live: here the APP12 <code>BLND</code> segment was excluded along with the JUMBF store, so its pixels could carry a message that no hash covers.</li>
+<li>The C2PA thumbnail of an ingredient is a useful reference: XOR-ing the extra halftone bitmap against it turned a noisy 1-bit image into readable text.</li>
+<li>A 2048-bit RSA time-lock with a random semiprime is just ~24 minutes of Montgomery squarings in OpenSSL; the only real snag was the 2^29-bit BIGNUM cap, solved by splitting <code>T</code> into two exponents.</li>
+</ul></div>
+
+      </article>
+      <div class="wu-files"><span class="wu-files-label">Solver and sources</span><a class="file-link" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups/blob/main/solve/out-of-scope/solve.py" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> solve.py</a><a class="file-link" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups/tree/main/solve/out-of-scope" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> 6 helper scripts</a><a class="file-link" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups/blob/main/writeups/out-of-scope/notes.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> notes.md</a><a class="file-link" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups/blob/main/writeups/out-of-scope/writeup.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> markdown source</a></div>
+      <nav class="wu-next" aria-label="More write-ups"><a class="next-card" data-cat="pwn" href="/writeups/waypoint/"><span class="next-dir">Older solve</span><span class="next-title">waypoint</span><span class="next-meta">Pwn · 445 pts</span></a><a class="next-card is-next" data-cat="web" href="/writeups/clearloom/"><span class="next-dir">Newer solve</span><span class="next-title">Clearloom</span><span class="next-meta">Web · 452 pts</span></a></nav>
+    </div>
+  </div>
+</div>
+</main>
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#1a191e" stroke="rgba(255,255,255,.16)"/><path d="M10 24V13.5a6 6 0 0 1 12 0V24" fill="none" stroke="#ff8577" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="17" r="2.1" fill="#f5f1e8"/><rect x="15" y="18.2" width="2" height="4" rx="1" fill="#f5f1e8"/></svg> zham · 0xZen · Open division</span>
+    <nav class="foot-links" aria-label="Elsewhere">
+      <a href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups" target="_blank" rel="noopener">GitHub repo</a>
+      <a href="https://zhameer.tampugao.workers.dev/writeups" target="_blank" rel="noopener">Portfolio write-ups</a>
+      <a href="https://backdoorctf-2026-writeups.pages.dev/">backdoorctf-2026-writeups.pages.dev</a>
+    </nav>
+    <p class="foot-note">BackdoorCTF 2026 write-ups by zham. Static site, deployed on Cloudflare Pages.</p>
+  </div>
+</footer>
+
+<dialog id="lightbox" class="lightbox" aria-label="Image viewer">
+  <div class="lightbox-inner">
+    <button class="lb-close" type="button" aria-label="Close image viewer">×</button>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+  </div>
+</dialog>
+</body>
+</html>

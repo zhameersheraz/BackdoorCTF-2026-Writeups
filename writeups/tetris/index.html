@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tetris · BackdoorCTF 2026 write-up · zham</title>
+<meta name="description" content="Two VMs, cancelling XOR masks and 30 placements that unlock the digest. Rev, 250 pts, 357 solves at BackdoorCTF 2026.">
+<link rel="canonical" href="https://backdoorctf-2026-writeups.pages.dev/writeups/tetris/">
+<meta name="theme-color" content="#0f0f11">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="BackdoorCTF 2026 write-ups">
+<meta property="og:title" content="tetris · BackdoorCTF 2026 write-up · zham">
+<meta property="og:description" content="Two VMs, cancelling XOR masks and 30 placements that unlock the digest. Rev, 250 pts, 357 solves at BackdoorCTF 2026.">
+<meta property="og:url" content="https://backdoorctf-2026-writeups.pages.dev/writeups/tetris/">
+<meta property="og:image" content="https://backdoorctf-2026-writeups.pages.dev/assets/og/tetris.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="tetris · BackdoorCTF 2026 write-up · zham">
+<meta name="twitter:description" content="Two VMs, cancelling XOR masks and 30 placements that unlock the digest. Rev, 250 pts, 357 solves at BackdoorCTF 2026.">
+<meta name="twitter:image" content="https://backdoorctf-2026-writeups.pages.dev/assets/og/tetris.jpg">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/code.css">
+<script src="/assets/site.js" defer></script>
+</head>
+<body class="page-writeup c-rev">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="BackdoorCTF 2026 write-ups, home">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#1a191e" stroke="rgba(255,255,255,.16)"/><path d="M10 24V13.5a6 6 0 0 1 12 0V24" fill="none" stroke="#ff8577" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="17" r="2.1" fill="#f5f1e8"/><rect x="15" y="18.2" width="2" height="4" rx="1" fill="#f5f1e8"/></svg>
+        <span class="brand-text"><b>BackdoorCTF 2026</b><small>write-ups by zham</small></span>
+      </a>
+      <nav class="pillnav" id="pillnav" aria-label="Main"><a href="/#board">Board</a><a href="/#receipt">Receipt</a><a href="/#about">About</a></nav>
+      <div class="topbar-actions">
+        <a class="ghost-btn" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><span>GitHub</span></a>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="pillnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+<main id="main">
+<div class="wu-top">
+  <div class="wrap">
+    <header class="wu-hero c-rev">
+      <a class="crumb" href="/#board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> All write-ups</a>
+      <div class="wu-tags">
+        <span class="tag tag-rev">Rev</span>
+        <span class="wu-pts">250 pts</span>
+        <span class="wu-solves">357 solves</span>
+        <span class="wu-date">Dec 20, 2026 · 1:49 AM</span>
+      </div>
+      <h1>tetris</h1>
+      <p class="wu-hook">Two VMs, cancelling XOR masks and 30 placements that unlock the digest.</p>
+      <details class="flag-spoiler">
+  <summary>
+    <span class="fs-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M15 8l3 3M18 5l2 2"/></svg></span>
+    <span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+    <span class="fs-hint">spoiler</span>
+  </summary>
+  <div class="flag-body">
+    <code>flag{vmception!}</code>
+    <button class="copy-btn" type="button" data-copy="flag{vmception!}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="copy-label">Copy</span></button>
+  </div>
+</details>
+    </header>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="wu-layout">
+    <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li class="toc-h2"><a href="#1-what-we-got">1. What we got</a></li><li class="toc-h2"><a href="#2-the-blob-and-its-chunks">2. The blob and its chunks</a></li><li class="toc-h2"><a href="#3-two-vms">3. Two VMs</a></li><li class="toc-h2"><a href="#4-the-masks-cancel">4. The masks cancel</a></li><li class="toc-h2"><a href="#5-solve-run">5. Solve run</a></li><li class="toc-h2"><a href="#6-flag">6. Flag</a></li><li class="toc-h2"><a href="#7-notes-what-i-learned">7. Notes / what I learned</a></li></ol></aside>
+    <div>
+      <details class="toc-mobile"><summary>On this page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol><li class="toc-h2"><a href="#1-what-we-got">1. What we got</a></li><li class="toc-h2"><a href="#2-the-blob-and-its-chunks">2. The blob and its chunks</a></li><li class="toc-h2"><a href="#3-two-vms">3. Two VMs</a></li><li class="toc-h2"><a href="#4-the-masks-cancel">4. The masks cancel</a></li><li class="toc-h2"><a href="#5-solve-run">5. Solve run</a></li><li class="toc-h2"><a href="#6-flag">6. Flag</a></li><li class="toc-h2"><a href="#7-notes-what-i-learned">7. Notes / what I learned</a></li></ol></details>
+      <article class="prose">
+<h2 id="1-what-we-got">1. What we got</h2>
+<p><code>challenge.elf</code> - 207,144 bytes, x86-64 PIE, C++/SDL2 game, dynamically linked against <code>libcrypto.so.3</code> (OpenSSL), <code>libSDL2-2.0.so.0</code>, <code>libstdc++.so.6</code>, <code>libc.so.6</code>.</p>
+<p>Strings inside give the picture: window title <code>Orbital Tetris</code>, <code>TETRIS headless replay</code>, and the help text:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">usage: %s [--replay FILE] [--gui]
+  --replay FILE     execute a 30-placement replay headlessly
+Replay format (exactly 30 actions, one per line):
+  piece_index: 0..29, the position in the fixed piece sequence
+  rotation:    0..3, orientation of the piece
+  x:           0..9, board column of the piece mask's origin
+</code></pre></div>
+<p>So there's a hidden target: 30 placements, piece sequence is fixed, and a winning replay prints <code>flag=...</code>. The interesting thing is that the game logic isn't in the C++ code - it's in an encrypted blob at <code>.vma_data</code> offset <code>0x20e80</code>, magic <code>TETINST1</code>.</p>
+
+<h2 id="2-the-blob-and-its-chunks">2. The blob and its chunks</h2>
+<p><code>TETINST1</code> = magic (8) + count (u32, 6) + six length-prefixed chunks. Each chunk is XORed with a position-dependent mask:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">out[i] = c[i] ^ (0x33*i) ^ (i&gt;&gt;4) ^ tab[i&amp;3] ^ last[chunk]
+</code></pre></div>
+<p><code>tab = 37 91 c4 5e</code> sits at file offset <code>0x20b48</code>, and the loader has one trailing byte per chunk (<code>37 fa 37 9b 9b 86</code>). After that the six chunks are readable:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>size</th>
+<th>what</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>272</td>
+<td><code>TETCHK1\0</code> CheckpointData</td>
+</tr>
+<tr>
+<td>1</td>
+<td>64</td>
+<td><code>TETFLAG1</code> FlagData</td>
+</tr>
+<tr>
+<td>2</td>
+<td>46944</td>
+<td>VMC bytecode, 4 sections (stack VM)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>9624</td>
+<td>VMB bytecode, 4 sections (register VM)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>30</td>
+<td>piece sequence, one byte per action</td>
+</tr>
+<tr>
+<td>5</td>
+<td>224</td>
+<td>piece table: 7 pieces x 4 rotations x 4 rows of u16 bitmasks</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="shot"><img alt="recon" decoding="async" height="338" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/tetris/01-recon.webp" srcset="/assets/tetris/01-recon-720.webp 720w, /assets/tetris/01-recon.webp 1120w" width="1120"/></figure>
+<p>CheckpointData and FlagData after decryption:</p>
+<figure class="shot"><img alt="data" decoding="async" height="418" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/tetris/02-data.webp" srcset="/assets/tetris/02-data-720.webp 720w, /assets/tetris/02-data.webp 1120w" width="1120"/></figure>
+<p>CheckpointData: version 2, mask word <code>0x1ceb00da</code>, seed <code>0x5eed1234</code>, target score 850, 30 actions, 3 milestones. Three 32-byte digests, three 20-row board snapshots (each row a 10-bit mask), milestone scores 350/550/850, plus <code>(3,5,8)</code> and <code>(2,0,0)</code>.</p>
+<p>FlagData: <code>srcA</code> and <code>srcB</code> (16 bytes each), length 16, and 16 bytes of ciphertext <code>e597f6b8496fb4330991cfb840268523</code>.</p>
+<p>The piece sequence (chunk 4) is <code>[0,1,5,3,4,6,2,3,0,6,2,5,4,1,6,2,5,4,0,3,1,5,2,4,3,1,6,0,3,0]</code>; chunk 5 decodes straight to the seven tetromino shapes.</p>
+<figure class="shot"><img alt="chunks" decoding="async" height="727" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/tetris/06-chunks.webp" srcset="/assets/tetris/06-chunks-720.webp 720w, /assets/tetris/06-chunks.webp 1600w" width="1600"/></figure>
+
+<h2 id="3-two-vms">3. Two VMs</h2>
+<p>Both VMs use 12-byte instructions: <code>opcode, a, b, c</code> then a 64-bit immediate. They are driven by the host through a SYS instruction (the host writes the action record into the VM's memory and returns).</p>
+<p><strong>VMC (stack VM)</strong> - 22 opcodes (<code>PUSH</code>, <code>LOAD</code>, <code>STORE</code>, <code>ADD/SUB/XOR/AND/MUL</code>, <code>ROL/ROR/SHR</code>, <code>JMP/JZ/CALL/RET</code>, <code>SYS</code>, <code>HALT</code>). Four sections, entry at <code>0x10000</code>, checkpoint builder at <code>0x14000</code>, SHA-256 at <code>0x18da4</code>, finalize at <code>0x1c000</code>. Its memory layout:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">0x0000..0x009f  board, 20 rows of u64 bitmasks
+0x0200..0x057f  piece table, 7 * 4 * 4 u64 row masks
+0x1000..0x105f  three masked milestone digests
+0x1100          target score (850)
+0x1280..0x129f  SHA-256 output of the last checkpoint message
+0x1300          action counter       0x1308  score
+0x1310          total lines          0x1318  cumulative clears
+0x1340          10 / 20 / 30         0x1348  checkpoint call count
+0x1350          successful checkpoints
+0x1400/0x1410   masked srcA / srcB
+0x1420/0x1428   ciphertext length / mask word
+0x1440..        ciphertext
+0x1600..0x161f  final key (SHA-256)   0x1680..0x168f  IV
+</code></pre></div>
+<p><strong>VMB (register VM)</strong> - 16 registers, 24 opcodes, does its own collision / board pass and a <code>VMB-EVEN</code> / <code>VMB-CART</code> message. It's the same tetris logic in a second encoding; the flag key comes from the stack VM.</p>
+<p>Per action, VMC checks <code>[0x2000] == action counter</code>, <code>[0x2008] == sequence[action]</code> (piece), rotation in 0..3, <code>x</code> in 0..9, <code>y</code> in 0..19. It then hard-drops the piece from row 0 with collision routine <code>0x11c08</code> and requires the landing row to equal <code>y</code>, stamps the piece into the board, compacts full rows, and scores them (<code>100/300/500/800 + 50*(cumulative-1)</code>). Then it builds a 105-byte <code>VMC-EVEN</code> message (<code>"VMC-EVEN" + "T-v1" + prev digest + action fields + 20 u16 rows</code>) and hashes it into <code>0x1200</code>.</p>
+<p>At actions 10, 20 and 30 it also builds a 140-byte <code>TETRIS-CHECKPOINT</code> message, hashes it into <code>0x1280</code>, and compares the digest against the masked milestone digest at <code>0x1000 + 0x20*(k-1)</code>.</p>
+<figure class="shot"><img alt="vm" decoding="async" height="1338" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/tetris/03-vm.webp" srcset="/assets/tetris/03-vm-720.webp 720w, /assets/tetris/03-vm.webp 1120w" width="1120"/></figure>
+
+<h2 id="4-the-masks-cancel">4. The masks cancel</h2>
+<p>The host prepare code at <code>0xd82e</code> fills VMC memory. Every masked byte uses the same construction with <code>W = 0x1ceb00da</code>:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">mem[0x1000+0x20*k+i] = digest[k][i] ^ ((W &gt;&gt; 8*(i&amp;3)) &amp; 0xff) ^ (0x2f*(k+1)) ^ (0x6b*i) ^ 0x5a
+</code></pre></div>
+<p>The checkpoint builder then checks</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">mem[0x1280+i] ^ mem[0x1000+0x20*(k-1)+i] ^ ((W &gt;&gt; 8*(i&amp;3)) &amp; 0xff) ^ (0x6b*i) ^ 0x5a ^ ((0x2f*k) &amp; 0xff) == 0
+</code></pre></div>
+<p>which is just <code>mem[0x1280+i] == digest[k-1][i]</code>. So if the replay is valid, the digest at <code>0x1280</code> is fixed to chunk 0's third digest. No need to brute force the tetris.</p>
+<figure class="shot"><img alt="mask cancellation" decoding="async" height="752" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/tetris/07-mask.webp" srcset="/assets/tetris/07-mask-720.webp 720w, /assets/tetris/07-mask.webp 1600w" width="1600"/></figure>
+<p>Finalize (<code>0x1c000</code>) does the same thing again for the flag key. It builds a 70-byte message:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">"TETRIS-FLAG-KEY-v1"                      18 bytes
+digest[2] (from 0x1280)                   32 bytes
+target score 850, little endian            4 bytes
+16-byte tail (from 0x1400, masks cancel)  16 bytes
+</code></pre></div>
+<p>hashes it into <code>0x1600</code>, and writes the IV into <code>0x1680</code> from <code>0x1410</code> (same masking, cancels to <code>srcB</code>).</p>
+<p>The host at <code>0xf9c0</code> then checks <code>actions == 30</code>, no failure flag, 3 successful checkpoints, <code>score == target</code>, and calls <code>0x155d0</code>:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">EVP_EncryptInit_ex(ctx, EVP_aes_256_ctr(), NULL, key = mem[0x1600], iv = mem[0x1680]);
+EVP_EncryptUpdate(ctx, out, &amp;outlen, in = mem[0x1440], len = mem[0x1420]);
+</code></pre></div>
+<p>i.e. AES-256-CTR over the 16-byte FlagData ciphertext with the SHA-256 key and the unmasked <code>srcB</code> as IV.</p>
+<figure class="shot"><img alt="key message" decoding="async" height="800" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/tetris/08-keymsg.webp" srcset="/assets/tetris/08-keymsg-720.webp 720w, /assets/tetris/08-keymsg.webp 1600w" width="1600"/></figure>
+<figure class="shot"><img alt="trace" decoding="async" height="638" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/tetris/04-trace.webp" srcset="/assets/tetris/04-trace-720.webp 720w, /assets/tetris/04-trace.webp 1120w" width="1120"/></figure>
+
+<h2 id="5-solve-run">5. Solve run</h2>
+<figure class="shot"><img alt="solve" decoding="async" height="358" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/tetris/05-solve.webp" srcset="/assets/tetris/05-solve-720.webp 720w, /assets/tetris/05-solve.webp 1120w" width="1120"/></figure>
+<p>The solver parses <code>TETINST1</code>, decrypts chunks 0 and 1, rebuilds the masked bytes exactly like the host prepare, confirms the checkpoint XORs reduce to the stored digests, builds the 70-byte key message, and decrypts the FlagData ciphertext with <code>AES-CTR</code>. The finalize logic is the core of it:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">python</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-python"><span class="n">mem_1400</span> <span class="o">=</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">srcA</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">^</span> <span class="p">((</span><span class="n">W</span> <span class="o">&gt;&gt;</span> <span class="p">(</span><span class="mi">8</span><span class="o">*</span><span class="p">(</span><span class="n">i</span><span class="o">&amp;</span><span class="mi">3</span><span class="p">)))</span> <span class="o">&amp;</span> <span class="mh">0xff</span><span class="p">)</span> <span class="o">^</span> <span class="p">((</span><span class="mh">0x27</span><span class="o">*</span><span class="n">i</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xff</span><span class="p">)</span> <span class="o">^</span> <span class="mh">0xc3</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">16</span><span class="p">))</span>
+<span class="n">const_c</span>  <span class="o">=</span> <span class="nb">bytes</span><span class="p">(((</span><span class="mh">0x27</span><span class="o">*</span><span class="n">i</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xff</span><span class="p">)</span> <span class="o">^</span> <span class="mh">0xc3</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">16</span><span class="p">))</span>
+<span class="n">tail</span> <span class="o">=</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">mem_1400</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">^</span> <span class="p">((</span><span class="n">W</span> <span class="o">&gt;&gt;</span> <span class="p">(</span><span class="mi">8</span><span class="o">*</span><span class="p">(</span><span class="n">i</span><span class="o">&amp;</span><span class="mi">3</span><span class="p">)))</span> <span class="o">&amp;</span> <span class="mh">0xff</span><span class="p">)</span> <span class="o">^</span> <span class="n">const_c</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">16</span><span class="p">))</span>  <span class="c1"># == srcA</span>
+
+<span class="n">msg</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">"TETRIS-FLAG-KEY-v1"</span> <span class="o">+</span> <span class="n">digest3</span> <span class="o">+</span> <span class="n">struct</span><span class="o">.</span><span class="n">pack</span><span class="p">(</span><span class="s2">"&lt;I"</span><span class="p">,</span> <span class="mi">850</span><span class="p">)</span> <span class="o">+</span> <span class="n">tail</span>
+<span class="n">key</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span><span class="o">.</span><span class="n">digest</span><span class="p">()</span>
+<span class="n">flag</span> <span class="o">=</span> <span class="n">AES</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">AES</span><span class="o">.</span><span class="n">MODE_CTR</span><span class="p">,</span> <span class="n">nonce</span><span class="o">=</span><span class="sa">b</span><span class="s2">""</span><span class="p">,</span> <span class="n">initial_value</span><span class="o">=</span><span class="n">srcB</span><span class="p">)</span><span class="o">.</span><span class="n">decrypt</span><span class="p">(</span><span class="n">ct</span><span class="p">)</span>
+</code></pre></div>
+<p>Output:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">[*] TETINST1: 6 chunks, sizes [272, 64, 46944, 9624, 30, 224]
+[*] CheckpointData: ver=2 mask=0x1ceb00da seed=0x5eed1234 target=850 actions=30 milestones=3
+[*] FlagData: ver=1 len=16 ct=e597f6b8496fb4330991cfb840268523
+[*] aes-256-ctr key: 4101e06aea209a485001eb13de142fedd8d2839e2d41716f5765db68c074c164
+[+] flag: flag{vmception!}
+</code></pre></div>
+
+<h2 id="6-flag">6. Flag</h2>
+<div class="flag-end"><details class="flag-spoiler">
+<summary>
+<span class="fs-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 8-8M15 8l3 3M18 5l2 2"></path></svg></span>
+<span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+<span class="fs-hint">spoiler</span>
+</summary>
+<div class="flag-body">
+<code>flag{vmception!}</code>
+<button class="copy-btn" data-copy="flag{vmception!}" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button>
+</div>
+</details></div>
+<p class="file-note">Solver: <code>solve.py</code> (attached). <code>analyze.py</code> prints the blob / chunk summary, <code>trace.py</code> walks the masked-memory derivation. Working notes are in <code>notes.md</code>.</p>
+<div class="notes-block"><h2 id="7-notes-what-i-learned">7. Notes / what I learned</h2><ul>
+<li>Two VMs in two encodings (stack VMC + register VMB) compute the same tetris state; the real secret sits in the checkpoint digests.</li>
+<li>The 0x1ceb00da XOR masks cancel everywhere they are consumed, so the digests, <code>srcA</code> and <code>srcB</code> are used raw.</li>
+<li>The checkpoint hash only pins the digest, so the flag reduces to reading chunks 0 and 1 and running the finalize SHA-256 + AES-CTR.</li>
+</ul></div>
+
+      </article>
+      <div class="wu-files"><span class="wu-files-label">Solver and sources</span><a class="file-link" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups/blob/main/solve/tetris/solve.py" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> solve.py</a><a class="file-link" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups/tree/main/solve/tetris" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> 3 helper scripts</a><a class="file-link" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups/blob/main/writeups/tetris/notes.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> notes.md</a><a class="file-link" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups/blob/main/writeups/tetris/writeup.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> markdown source</a></div>
+      <nav class="wu-next" aria-label="More write-ups"><a class="next-card" data-cat="pwn" href="/writeups/chronicle/"><span class="next-dir">Older solve</span><span class="next-title">Chronicle</span><span class="next-meta">Pwn · 271 pts</span></a><a class="next-card is-next" data-cat="misc" href="/writeups/no-ho-ho/"><span class="next-dir">Newer solve</span><span class="next-title">NO HO HO</span><span class="next-meta">Misc · 439 pts</span></a></nav>
+    </div>
+  </div>
+</div>
+</main>
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#1a191e" stroke="rgba(255,255,255,.16)"/><path d="M10 24V13.5a6 6 0 0 1 12 0V24" fill="none" stroke="#ff8577" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="17" r="2.1" fill="#f5f1e8"/><rect x="15" y="18.2" width="2" height="4" rx="1" fill="#f5f1e8"/></svg> zham · 0xZen · Open division</span>
+    <nav class="foot-links" aria-label="Elsewhere">
+      <a href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups" target="_blank" rel="noopener">GitHub repo</a>
+      <a href="https://zhameer.tampugao.workers.dev/writeups" target="_blank" rel="noopener">Portfolio write-ups</a>
+      <a href="https://backdoorctf-2026-writeups.pages.dev/">backdoorctf-2026-writeups.pages.dev</a>
+    </nav>
+    <p class="foot-note">BackdoorCTF 2026 write-ups by zham. Static site, deployed on Cloudflare Pages.</p>
+  </div>
+</footer>
+
+<dialog id="lightbox" class="lightbox" aria-label="Image viewer">
+  <div class="lightbox-inner">
+    <button class="lb-close" type="button" aria-label="Close image viewer">×</button>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+  </div>
+</dialog>
+</body>
+</html>

@@ -1,0 +1,4 @@
+markdown>=3.6
+pygments>=2.18
+beautifulsoup4>=4.12
+pillow>=10

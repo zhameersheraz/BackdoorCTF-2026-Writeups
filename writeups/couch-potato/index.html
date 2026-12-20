@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>couch potato · BackdoorCTF 2026 write-up · zham</title>
+<meta name="description" content="RC-5, HDMI-CEC and Teletext: reconstructing Grandpa&#x27;s remote session. Misc, 100 pts, 520 solves at BackdoorCTF 2026.">
+<link rel="canonical" href="https://backdoorctf-2026-writeups.pages.dev/writeups/couch-potato/">
+<meta name="theme-color" content="#0f0f11">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="BackdoorCTF 2026 write-ups">
+<meta property="og:title" content="couch potato · BackdoorCTF 2026 write-up · zham">
+<meta property="og:description" content="RC-5, HDMI-CEC and Teletext: reconstructing Grandpa&#x27;s remote session. Misc, 100 pts, 520 solves at BackdoorCTF 2026.">
+<meta property="og:url" content="https://backdoorctf-2026-writeups.pages.dev/writeups/couch-potato/">
+<meta property="og:image" content="https://backdoorctf-2026-writeups.pages.dev/assets/og/couch-potato.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="couch potato · BackdoorCTF 2026 write-up · zham">
+<meta name="twitter:description" content="RC-5, HDMI-CEC and Teletext: reconstructing Grandpa&#x27;s remote session. Misc, 100 pts, 520 solves at BackdoorCTF 2026.">
+<meta name="twitter:image" content="https://backdoorctf-2026-writeups.pages.dev/assets/og/couch-potato.jpg">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/code.css">
+<script src="/assets/site.js" defer></script>
+</head>
+<body class="page-writeup c-misc">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="BackdoorCTF 2026 write-ups, home">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#1a191e" stroke="rgba(255,255,255,.16)"/><path d="M10 24V13.5a6 6 0 0 1 12 0V24" fill="none" stroke="#ff8577" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="17" r="2.1" fill="#f5f1e8"/><rect x="15" y="18.2" width="2" height="4" rx="1" fill="#f5f1e8"/></svg>
+        <span class="brand-text"><b>BackdoorCTF 2026</b><small>write-ups by zham</small></span>
+      </a>
+      <nav class="pillnav" id="pillnav" aria-label="Main"><a href="/#board">Board</a><a href="/#receipt">Receipt</a><a href="/#about">About</a></nav>
+      <div class="topbar-actions">
+        <a class="ghost-btn" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><span>GitHub</span></a>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="pillnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+<main id="main">
+<div class="wu-top">
+  <div class="wrap">
+    <header class="wu-hero c-misc">
+      <a class="crumb" href="/#board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> All write-ups</a>
+      <div class="wu-tags">
+        <span class="tag tag-misc">Misc</span>
+        <span class="wu-pts">100 pts</span>
+        <span class="wu-solves">520 solves</span>
+        <span class="wu-date">Dec 19, 2026 · 9:36 PM</span>
+      </div>
+      <h1>couch potato</h1>
+      <p class="wu-hook">RC-5, HDMI-CEC and Teletext: reconstructing Grandpa&#x27;s remote session.</p>
+      <details class="flag-spoiler">
+  <summary>
+    <span class="fs-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M15 8l3 3M18 5l2 2"/></svg></span>
+    <span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+    <span class="fs-hint">spoiler</span>
+  </summary>
+  <div class="flag-body">
+    <code>flag{vanilla_sponge_cake_topped_with_whipped_cream_and_berries}</code>
+    <button class="copy-btn" type="button" data-copy="flag{vanilla_sponge_cake_topped_with_whipped_cream_and_berries}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="copy-label">Copy</span></button>
+  </div>
+</details>
+    </header>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="wu-layout">
+    <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li class="toc-h2"><a href="#1-what-we-got">1. What we got</a></li><li class="toc-h2"><a href="#2-the-capture-file">2. The capture file</a></li><li class="toc-h2"><a href="#3-rc-5-on-the-ir-line">3. RC-5 on the IR line</a></li><li class="toc-h2"><a href="#4-hdmi-cec">4. HDMI-CEC</a></li><li class="toc-h2"><a href="#5-teletext-teletextt42">5. Teletext ( teletext.t42 )</a></li><li class="toc-h2"><a href="#6-inside-the-7e1-carousel">6. Inside the 7E1 carousel</a></li><li class="toc-h2"><a href="#7-flag">7. Flag</a></li><li class="toc-h2"><a href="#8-notes-what-i-learned">8. Notes / what I learned</a></li></ol></aside>
+    <div>
+      <details class="toc-mobile"><summary>On this page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol><li class="toc-h2"><a href="#1-what-we-got">1. What we got</a></li><li class="toc-h2"><a href="#2-the-capture-file">2. The capture file</a></li><li class="toc-h2"><a href="#3-rc-5-on-the-ir-line">3. RC-5 on the IR line</a></li><li class="toc-h2"><a href="#4-hdmi-cec">4. HDMI-CEC</a></li><li class="toc-h2"><a href="#5-teletext-teletextt42">5. Teletext ( teletext.t42 )</a></li><li class="toc-h2"><a href="#6-inside-the-7e1-carousel">6. Inside the 7E1 carousel</a></li><li class="toc-h2"><a href="#7-flag">7. Flag</a></li><li class="toc-h2"><a href="#8-notes-what-i-learned">8. Notes / what I learned</a></li></ol></details>
+      <article class="prose">
+<h2 id="1-what-we-got">1. What we got</h2>
+<blockquote>
+<p>Last night Grandpa was watching Avengers: Doomsday on TV. During the ad break he got bored, grabbed the remote and went poking around Teletext, and he swears he saw the flag on "that page with the hidden bit". Now he can't remember which page.</p>
+<p>Luckily his paranoid grandson had a logic analyser on the IR receiver and the HDMI cable, and a capture card recording Teletext the whole evening. He even dug out the TV's service manual.</p>
+<p>Find what Grandpa was looking at while Doom took a commercial break.</p>
+<p>Flag format: <code>flag{...}</code>, all lowercase.</p>
+</blockquote>
+<p><code>public.zip</code> has three files: <code>living_room.sr</code> (19 KB), <code>remote_codes.txt</code> (900 B) and <code>teletext.t42</code> (326 KB).</p>
+<p>I read <code>remote_codes.txt</code> first: it's the TV service manual and explains how the two probes fit together. RC-5 remote, system 0 = TV keys, system 2 = teletext keys (HOLD, SIZE, REVEAL, MIX, CANCEL). Note 7.3.5 says PROGRAMME and Fastext keys go to the TV as normal and are also forwarded to the HDMI source via CEC. So the CEC line is the TV's own view of what was pressed.</p>
+<figure class="shot"><img alt="recon" decoding="async" height="1002" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/couch-potato/01-recon.webp" srcset="/assets/couch-potato/01-recon-720.webp 720w, /assets/couch-potato/01-recon.webp 1080w" width="1080"/></figure>
+
+<h2 id="2-the-capture-file">2. The capture file</h2>
+<p>I assumed <code>living_room.sr</code> was a Saleae export at first, but it's a plain zip: a sigrok session with <code>version</code>, <code>metadata</code> and <code>logic-1-1..3</code>. The metadata says 100 kHz, 2 probes, <code>unitsize=1</code>, probe1=IR, probe2=CEC. One byte per sample, bit0 = IR, bit1 = CEC, 12,000,000 samples = 120 s.</p>
+<p><code>teletext.t42</code> starts with <code>5e15 c7a1 38c7 ...</code>, a header packet with <code>GRANDTEXT Fri 18 ... 21:04/00</code> in it. Kept that in mind for later, because it's a wall clock.</p>
+
+<h2 id="3-rc-5-on-the-ir-line">3. RC-5 on the IR line</h2>
+<p>RC-5 is 14 bits, MSB first: <code>S1 S2 T A4..A0 C5..C0</code>, biphase (Manchester), half-bit 889 us. IR receiver output is active low, so a <code>1</code> bit is (high, low) and a <code>0</code> bit is (low, high). Toggle bit <code>T</code> flips on each new press and stays the same during the ~114 ms key repeats.</p>
+<p>Two bugs in my first decoder:</p>
+<ul>
+<li>It printed <strong>zero frames</strong>: I was comparing the <em>start index</em> of a run to the next run instead of comparing run <em>lengths</em> for the idle gap, so every frame got dropped.</li>
+<li>Before that I had the sample period as 1 us instead of 10 us (100 kHz), so every "us" number was off by 10x. The half-bit at ~88.9 samples = 889 us is what showed the numbers were right.</li>
+</ul>
+<p>After fixing, 38 frames. Collapsing the key repeats, the evening goes: <code>VOL+</code>, <code>VOL+</code>, <code>PROGRAMME+</code>, <code>TEXT</code>, <code>GREEN</code>, <code>5</code>, <code>5</code>, <code>2</code>, <code>RED</code>, then <code>HOLD -&gt; REVEAL -&gt; REVEAL -&gt; HOLD</code>, <code>SIZE</code>, <code>SIZE</code>, then a second <code>HOLD -&gt; REVEAL -&gt; REVEAL -&gt; HOLD</code>, <code>VOL-</code>.</p>
+<p>There are 3 junk frames too (two truncated bursts, one from a different remote on system 5), ignored.</p>
+<figure class="shot"><img alt="rc5 waveform and presses" decoding="async" height="800" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/couch-potato/07-rc5.webp" srcset="/assets/couch-potato/07-rc5-720.webp 720w, /assets/couch-potato/07-rc5.webp 1600w" width="1600"/></figure>
+<figure class="shot"><img alt="rc5 decode" decoding="async" height="1002" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/couch-potato/02-rc5.webp" srcset="/assets/couch-potato/02-rc5-720.webp 720w, /assets/couch-potato/02-rc5.webp 1080w" width="1080"/></figure>
+
+<h2 id="4-hdmi-cec">4. HDMI-CEC</h2>
+<p>CEC at 100 kHz: start bit is 3.7 ms low + 0.8 ms high; a <code>0</code> bit is 1.5 ms low, a <code>1</code> bit is 0.6 ms low. Header byte = <code>initiator&lt;&lt;4 | destination</code>, and after every byte there's an EOM bit and an ACK bit. ACK is the interesting one: the TV acknowledges by pulling the line low in the ACK slot, so an un-acknowledged frame has that bit sitting high.</p>
+<p>I kept reading the payload one bit early at first because of the EOM/ACK pair sitting between the header and the first data byte; walking slots at a fixed 2.4 ms spacing from the long start-low run fixed it.</p>
+<p>Device 3 is the HDMI source. It forwards the keys the manual promised: <code>PROGRAMME+</code> -&gt; 0x30, <code>GREEN</code> -&gt; 0x73, <code>RED</code> -&gt; 0x72. Then it sends <code>Set OSD String</code> (0x64) overlays, each sent 3 times as a retry. <strong>Only the ones the TV ACKed count</strong>:</p>
+<ul>
+<li><code>#1 21:05:00</code> at t=20.0 s (retries <code>21:05:47</code> never ACKed)</li>
+<li><code>#2 PGCRC8 07</code> at t=23.694 s (retries <code>PGCRC8 12</code> never ACKed)</li>
+<li><code>#3 HIDDEN ROW</code> at t=26.06 s (retries <code>21:04:29</code> never ACKed)</li>
+</ul>
+<p>That gives two things. First, <strong><code>21:05:00</code> at capture t=20.0 s is a time sync</strong>, so capture t=0 is 21:04:40, and that's how the remote presses line up with the teletext header clock. Second, <strong><code>PGCRC8 07</code></strong> is a CRC-8 (poly 0x07, init 0) over the page number string: <code>crc8("552") = 0x07</code>, while the decoy <code>12</code> is <code>crc8("555")</code>. So the page is <strong>552</strong>, and it has a <strong>hidden row</strong> (row 27).</p>
+<figure class="shot"><img alt="cec osd frames" decoding="async" height="655" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/couch-potato/08-cec.webp" srcset="/assets/couch-potato/08-cec-720.webp 720w, /assets/couch-potato/08-cec.webp 1600w" width="1600"/></figure>
+<figure class="shot"><img alt="cec decode" decoding="async" height="918" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/couch-potato/03-cec.webp" srcset="/assets/couch-potato/03-cec-720.webp 720w, /assets/couch-potato/03-cec.webp 1080w" width="1080"/></figure>
+
+<h2 id="5-teletext-teletextt42">5. Teletext (<code>teletext.t42</code>)</h2>
+<p>T42 is 42-byte packets: <code>[MRAG][MRAG][40 bytes payload]</code>. The first two bytes are Hamming 8/4 coded: magazine + row. Row 0 is the page header, rows 1-24 display, <strong>row 27 hidden</strong>. Header payload is 8 Hamming nibbles <code>[page units, page tens (+0x0A), subpage units, subpage tens (+8), 0, 0, 0, 1]</code> + 32 chars. Page numbers are <strong>hex</strong>, so 552 is magazine 5, page 0x52, and <code>7E1</code> is magazine 7, page 0xE1.</p>
+<p>Text bytes are 7-bit ASCII with odd parity. Rows can be mosaic mode instead (2x3 block graphics, the big letters on the quiz answers). <code>0x18</code> is <strong>conceal</strong>: everything after it on that row stays hidden until REVEAL.</p>
+<p>My regex for the header timestamp kept failing on <code>21:04/00</code> even though it was right there in the hex dump. The header string has two spaces before the time (<code>'GRANDTEXT Fri 18 Dec  21:04/00  '</code>), and matching <code>[0-9][0-9]:[0-9][0-9]/[0-9][0-9]</code> over the parity-stripped text fixed it.</p>
+<p>Pages 100, 552 and 555 are the only ones with a row-27 hidden row. 552 is <strong>LATE NIGHT QUIZ</strong> and its row 24 has <code>Ans A / Ans B / Ans C / Ans D</code> in red/green/yellow/cyan.</p>
+<p>Every page with colour prompts carries an <strong>X/27/0</strong> packet with six 6-nibble link records: <code>[units][tens][S1][S2+M1][S3][S4+M2,M3]</code>. The target magazine is stored relative to the current one (<code>m = target_mag XOR page_mag</code>), split over bit 3 of nibble 4 (<code>M1</code>) and bits 1-2 of nibble 6 (<code>M2,M3</code>); S1..S4 is subcode (all <code>3F7F</code> here = any subpage). I had the magazine bits wrong at first: was reading S2 as the whole low nibble of nibble 4 and shifting the wrong way, which sent the RED link to a magazine-5 page. Checked the vbit2 <code>Packet::Fastext</code> layout and then RED on 552 came out as <code>m = 2 -&gt; 5 XOR 2 = 7</code>, page <code>0xE1</code> = <strong>7E1</strong>.</p>
+<p>So grandpa's <code>RED</code> ("Ans A") jumps from 552 to <strong>7E1, QUIZ ANSWERS</strong>, a 24-subpage carousel in magazine 7, and its rows start with <code>0x18</code> so nothing shows until REVEAL.</p>
+<figure class="shot"><img alt="teletext decode" decoding="async" height="687" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/couch-potato/04-teletext.webp" srcset="/assets/couch-potato/04-teletext-720.webp 720w, /assets/couch-potato/04-teletext.webp 1080w" width="1080"/></figure>
+
+<h2 id="6-inside-the-7e1-carousel">6. Inside the 7E1 carousel</h2>
+<p>24 concealed subpages ("Answer part:" + <code>Press REVEAL</code>). Revealed, they're block-mosaic text, and there are flags everywhere:</p>
+<figure class="shot"><img alt="carousel" decoding="async" height="1177" loading="lazy" src="/assets/couch-potato/06-carousel.webp" width="508"/></figure>
+<ul>
+<li>sub 01 <code>flag{vanilla_sponge_cake_topped</code>, sub 03 <code>_with_candied_caramel_and_syrup}</code> (a decoy half that looks like it pairs with 01)</li>
+<li>sub 02/04, 05, 06, 07, 08, 09, 11, 14/15, 16, 18, 19/20, 22, 23: more mosaic halves (decoys)</li>
+<li>sub 10 <code>flag{coconut_marble_gateau}</code>, 12 <code>flag{lemon_marble_gateau}</code>, 13 <code>flag{ginger_cheese_gateau}</code>, 21 <code>flag{toffee_fudge_pudding}</code>: plain concealed text flags (decoys)</li>
+<li>17 and 24 say <code>(no answer on this page)</code>; page 555 has a concealed <code>Lucky code: flag{coffee_velvet_muffin}</code> (decoy too)</li>
+</ul>
+<p>I couldn't read the mosaic pages in the terminal because block characters don't survive <code>print()</code>, so I dumped each subpage's 40x24 grid to a PNG with PIL (the contact sheet above) and read the big letters off the image.</p>
+<p><strong>Timing.</strong> The header clock (<code>21:04/00 ... 21:07/26</code>) is the wall clock, and from the CEC time sync capture t=0 = 21:04:40, so capture time = header clock - 21:04:40. The 7E1 subpages on air during the capture (each sent twice, a few seconds apart):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>sub</th>
+<th>capture s</th>
+<th>sub</th>
+<th>capture s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>21</td>
+<td>1.0</td>
+<td>3</td>
+<td>47.0, 53.0</td>
+</tr>
+<tr>
+<td>22</td>
+<td>8.0, 11.0</td>
+<td>4</td>
+<td>54.0, 61.0</td>
+</tr>
+<tr>
+<td>23</td>
+<td>15.0, 18.0</td>
+<td>5</td>
+<td>65.0</td>
+</tr>
+<tr>
+<td>24</td>
+<td>24.0</td>
+<td>6</td>
+<td>70.0, 76.0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>29.0, 32.0</td>
+<td>7</td>
+<td>77.0, 81.0</td>
+</tr>
+<tr>
+<td>2</td>
+<td>36.0, 42.0</td>
+<td>8</td>
+<td>88.0, 91.0</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>9</td>
+<td>99.0</td>
+</tr>
+</tbody>
+</table></div>
+<p>My first attempt at this got the <strong>wrong flag</strong>: I lined the capture up with the start of the teletext recording instead of using the CEC time sync, and ignored the ACK bits on the OSD strings, which gave sub 01 + sub 03 = <code>flag{vanilla_sponge_cake_topped_with_candied_caramel_and_syrup}</code>. That was rejected.</p>
+<p>With the ACKed time sync, <code>HOLD</code> at 31.501 s (21:05:11) freezes sub <strong>01</strong> (on air 29.0-36.0 s); <code>REVEAL</code> at 37.501 s shows <code>flag{vanilla_sponge_cake_topped</code>; <code>HOLD</code> at 46.501 s releases and the display moves to sub 02. <code>HOLD</code> at 73.001 s (21:05:53) freezes sub <strong>06</strong> (on air 70.0-77.0 s); <code>REVEAL</code> at 79.001 s shows <code>_with_whipped_cream_and_berries}</code>; <code>HOLD</code> at 88.001 s releases to sub 8.</p>
+<p>Joining the two halves gives the flag:</p>
+<p><code>flag{vanilla_sponge_cake_topped</code> + <code>_with_whipped_cream_and_berries}</code></p>
+<figure class="shot"><img alt="carousel timing" decoding="async" height="703" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/couch-potato/09-carousel.webp" srcset="/assets/couch-potato/09-carousel-720.webp 720w, /assets/couch-potato/09-carousel.webp 1600w" width="1600"/></figure>
+<figure class="shot"><img alt="solve" decoding="async" height="645" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/couch-potato/05-solve.webp" srcset="/assets/couch-potato/05-solve-720.webp 720w, /assets/couch-potato/05-solve.webp 1080w" width="1080"/></figure>
+
+<h2 id="7-flag">7. Flag</h2>
+<div class="flag-end"><details class="flag-spoiler">
+<summary>
+<span class="fs-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 8-8M15 8l3 3M18 5l2 2"></path></svg></span>
+<span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+<span class="fs-hint">spoiler</span>
+</summary>
+<div class="flag-body">
+<code>flag{vanilla_sponge_cake_topped_with_whipped_cream_and_berries}</code>
+<button class="copy-btn" data-copy="flag{vanilla_sponge_cake_topped_with_whipped_cream_and_berries}" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button>
+</div>
+</details></div>
+<p class="file-note">Solver: <code>solve.py</code> (attached): sigrok session -&gt; RC-5 -&gt; CEC (ACK bits, time sync, PGCRC8) -&gt; T42 pages/subpages/mosaics -&gt; X/27/0 links -&gt; carousel timeline -&gt; flag. Working notes are in <code>notes.md</code>.</p>
+
+<div class="notes-block"><h2 id="8-notes-what-i-learned">8. Notes / what I learned</h2><ul>
+<li>The RC-5 and CEC layers are routine once the timing is right. The trap is that OSD strings are sent three times and only the ACKed copy counts, and the ACKed time sync anchors the whole capture.</li>
+<li>Teletext <code>X/27/0</code> links XOR the current magazine with the target magazine. The hidden subpages carry decoy flags, and the two halves only join when HOLD/REVEAL are read against the CEC clock.</li>
+<li>Mosaic text does not come out of the 7-bit text dump, so rendering each subpage's 2x3 blocks to an image and reading it was the fastest way through.</li>
+</ul></div>
+
+      </article>
+      <div class="wu-files"><span class="wu-files-label">Solver and sources</span><a class="file-link" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups/blob/main/solve/couch-potato/solve.py" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> solve.py</a><a class="file-link" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups/tree/main/solve/couch-potato" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> 1 helper script</a><a class="file-link" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups/blob/main/writeups/couch-potato/notes.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> notes.md</a><a class="file-link" href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups/blob/main/writeups/couch-potato/writeup.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> markdown source</a></div>
+      <nav class="wu-next" aria-label="More write-ups"><a class="next-card" data-cat="misc" href="/writeups/welcome/"><span class="next-dir">Older solve</span><span class="next-title">Welcome</span><span class="next-meta">Misc · 100 pts</span></a><a class="next-card is-next" data-cat="misc" href="/writeups/dependency-hell/"><span class="next-dir">Newer solve</span><span class="next-title">Dependency Hall</span><span class="next-meta">Misc · 224 pts</span></a></nav>
+    </div>
+  </div>
+</div>
+</main>
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#1a191e" stroke="rgba(255,255,255,.16)"/><path d="M10 24V13.5a6 6 0 0 1 12 0V24" fill="none" stroke="#ff8577" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="17" r="2.1" fill="#f5f1e8"/><rect x="15" y="18.2" width="2" height="4" rx="1" fill="#f5f1e8"/></svg> zham · 0xZen · Open division</span>
+    <nav class="foot-links" aria-label="Elsewhere">
+      <a href="https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups" target="_blank" rel="noopener">GitHub repo</a>
+      <a href="https://zhameer.tampugao.workers.dev/writeups" target="_blank" rel="noopener">Portfolio write-ups</a>
+      <a href="https://backdoorctf-2026-writeups.pages.dev/">backdoorctf-2026-writeups.pages.dev</a>
+    </nav>
+    <p class="foot-note">BackdoorCTF 2026 write-ups by zham. Static site, deployed on Cloudflare Pages.</p>
+  </div>
+</footer>
+
+<dialog id="lightbox" class="lightbox" aria-label="Image viewer">
+  <div class="lightbox-inner">
+    <button class="lb-close" type="button" aria-label="Close image viewer">×</button>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+  </div>
+</dialog>
+</body>
+</html>

@@ -1,0 +1,66 @@
+{
+  "event": {
+    "name": "BackdoorCTF 2026",
+    "player": "zham",
+    "handle": "zhameersheraz",
+    "team": "0xZen",
+    "division": "Open",
+    "rank": 153,
+    "teams": "900+",
+    "points": 4630,
+    "solved": 15,
+    "total": 30,
+    "attempts": 28,
+    "hit_rate": 54,
+    "dates": "December 19-20, 2026",
+    "start": "2026-12-19T20:00:00+08:00",
+    "end": "2026-12-20T20:00:00+08:00",
+    "repo": "zhameersheraz/BackdoorCTF-2026-Writeups",
+    "portfolio": "https://zhameer.tampugao.workers.dev/writeups"
+  },
+  "categories": [
+    { "slug": "misc", "name": "Misc", "rank": 1, "blurb": "Hardware captures, package graphs and a Christmas lock." },
+    { "slug": "pwn", "name": "Pwn", "rank": 2, "blurb": "Scudo, musl and glibc, one shell each." },
+    { "slug": "crypto", "name": "Crypto", "rank": 3, "blurb": "One lattice solve out of six." },
+    { "slug": "rev", "name": "Rev", "rank": 4, "blurb": "VMs, a UEFI canvas and a tetris replay." },
+    { "slug": "web", "name": "Web", "rank": 5, "blurb": "A sanitizer bypass and an edge-route mismatch." },
+    { "slug": "forensics", "name": "Forensics", "rank": 6, "blurb": "Three artifacts, none collected." }
+  ],
+  "challenges": [
+    { "slug": "couch-potato", "name": "couch potato", "category": "misc", "points": 100, "solves": 520, "solved": true, "writeup": true, "solved_at": "2026-12-19T21:36:00+08:00", "hook": "RC-5, HDMI-CEC and Teletext: reconstructing Grandpa's remote session." },
+    { "slug": "welcome", "name": "Welcome", "category": "misc", "points": 100, "solves": 969, "solved": true, "writeup": true, "solved_at": "2026-12-19T20:01:00+08:00", "hook": "The opening announcement, submitted one minute later." },
+    { "slug": "dependency-hell", "name": "Dependency Hall", "category": "misc", "points": 224, "solves": 375, "solved": true, "writeup": true, "solved_at": "2026-12-19T23:31:00+08:00", "hook": "22,691 wheels, 251 Latin squares and a linear system over Z/7." },
+    { "slug": "out-of-scope", "name": "Out of Scope", "category": "misc", "points": 391, "solves": 236, "solved": true, "writeup": true, "solved_at": "2026-12-20T17:19:00+08:00", "hook": "A C2PA hash exclusion, a hidden halftone bitmap and a 2048-bit time-lock." },
+    { "slug": "no-ho-ho", "name": "NO HO HO", "category": "misc", "points": 439, "solves": 178, "solved": true, "writeup": true, "solved_at": "2026-12-20T03:09:00+08:00", "hook": "A decoy escrow PIN and ten CSI fingerprints from the calibration files." },
+    { "slug": "drinks", "name": "Drinks", "category": "misc", "points": 477, "solves": 111, "solved": false, "writeup": false, "solved_at": null, "hook": null },
+    { "slug": "nameplate", "name": "Nameplate", "category": "misc", "points": 480, "solves": 104, "solved": false, "writeup": false, "solved_at": null, "hook": null },
+
+    { "slug": "muscleman", "name": "Muscleman", "category": "pwn", "points": 100, "solves": 475, "solved": true, "writeup": true, "solved_at": "2026-12-20T00:47:00+08:00", "hook": "256 bytes into musl's stderr and a fake FILE that calls system('/bin/sh')." },
+    { "slug": "chronicle", "name": "Chronicle", "category": "pwn", "points": 271, "solves": 342, "solved": true, "writeup": true, "solved_at": "2026-12-20T01:39:00+08:00", "hook": "A dangling journal pointer, a PIE leak and an rt_sigreturn chain on Scudo." },
+    { "slug": "waypoint", "name": "waypoint", "category": "pwn", "points": 445, "solves": 169, "solved": true, "writeup": true, "solved_at": "2026-12-20T16:26:00+08:00", "hook": "A LINK leaked before a NODE, a poisoned Scudo header, then setcontext(packet)." },
+    { "slug": "sstvdecoder", "name": "sstvDecoder", "category": "pwn", "points": 468, "solves": 129, "solved": true, "writeup": true, "solved_at": "2026-12-20T14:04:00+08:00", "hook": "A one-bit VIS oracle, tcache poisoning and House of Apple 2." },
+
+    { "slug": "chainvote", "name": "Chainvote", "category": "crypto", "points": 239, "solves": 365, "solved": true, "writeup": true, "solved_at": "2026-12-20T01:32:00+08:00", "hook": "Deterministic nonces, 58,653 candidate keys and a biased HNP lattice." },
+    { "slug": "non-aligned-resonance", "name": "Non-Aligned Resonance", "category": "crypto", "points": 410, "solves": 215, "solved": false, "writeup": false, "solved_at": null, "hook": null },
+    { "slug": "silicon-wrapped", "name": "Silicon Wrapped", "category": "crypto", "points": 452, "solves": 157, "solved": false, "writeup": false, "solved_at": null, "hook": null },
+    { "slug": "your-year-in-fraud", "name": "Your Year in Fraud", "category": "crypto", "points": 467, "solves": 132, "solved": false, "writeup": false, "solved_at": null, "hook": null },
+    { "slug": "matcha-miskti-marx", "name": "matcha, miskti & marx", "category": "crypto", "points": 489, "solves": 76, "solved": false, "writeup": false, "solved_at": null, "hook": null },
+    { "slug": "unwrapped", "name": "unwRapped", "category": "crypto", "points": 494, "solves": 59, "solved": false, "writeup": false, "solved_at": null, "hook": null },
+
+    { "slug": "tetris", "name": "tetris", "category": "rev", "points": 250, "solves": 357, "solved": true, "writeup": true, "solved_at": "2026-12-20T01:49:00+08:00", "hook": "Two VMs, cancelling XOR masks and 30 placements that unlock the digest." },
+    { "slug": "fun-n-games", "name": "fun-n-games", "category": "rev", "points": 338, "solves": 288, "solved": true, "writeup": true, "solved_at": "2026-12-20T12:25:00+08:00", "hook": "A ptrace wrapper, a per-move VM and the 9-bonus trail that survives." },
+    { "slug": "understand-the-flow", "name": "Understand The Flow", "category": "rev", "points": 413, "solves": 211, "solved": true, "writeup": true, "solved_at": "2026-12-20T16:19:00+08:00", "hook": "A UEFI PE with a canvas VM and one correct traversal order." },
+    { "slug": "real-mario", "name": "Real Mario", "category": "rev", "points": 456, "solves": 151, "solved": false, "writeup": false, "solved_at": null, "hook": null },
+
+    { "slug": "formforge", "name": "Formforge", "category": "web", "points": 400, "solves": 227, "solved": true, "writeup": true, "solved_at": "2026-12-20T13:23:00+08:00", "hook": "A style-tag parser split, a WebKit clone bug and strict-CSP exfiltration." },
+    { "slug": "clearloom", "name": "Clearloom", "category": "web", "points": 452, "solves": 157, "solved": true, "writeup": true, "solved_at": "2026-12-20T19:19:00+08:00", "hook": "An edge/Flask path mismatch, an SSRF and a uSVP lattice for the seal." },
+    { "slug": "snipstash", "name": "SnipStash", "category": "web", "points": 473, "solves": 119, "solved": false, "writeup": false, "solved_at": null, "hook": null },
+    { "slug": "wrapvault", "name": "WrapVault", "category": "web", "points": 474, "solves": 116, "solved": false, "writeup": false, "solved_at": null, "hook": null },
+    { "slug": "gift-wrapper", "name": "Gift Wrapper", "category": "web", "points": 484, "solves": 91, "solved": false, "writeup": false, "solved_at": null, "hook": null },
+    { "slug": "cache-out", "name": "Cache Out!", "category": "web", "points": 493, "solves": 63, "solved": false, "writeup": false, "solved_at": null, "hook": null },
+
+    { "slug": "up-to-date", "name": "Up to Date", "category": "forensics", "points": 435, "solves": 183, "solved": false, "writeup": false, "solved_at": null, "hook": null },
+    { "slug": "dead-ringer-1", "name": "Dead Ringer 1", "category": "forensics", "points": 492, "solves": 68, "solved": false, "writeup": false, "solved_at": null, "hook": null },
+    { "slug": "dead-ringer-2", "name": "Dead Ringer 2", "category": "forensics", "points": 499, "solves": 31, "solved": false, "writeup": false, "solved_at": null, "hook": null }
+  ]
+}
