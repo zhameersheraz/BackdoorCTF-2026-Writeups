@@ -29,7 +29,6 @@ from pygments.util import ClassNotFound
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://backdoorctf-2026-writeups.pages.dev"
 REPO = "https://github.com/zhameersheraz/BackdoorCTF-2026-Writeups"
-PORTFOLIO = "https://zhameer.tampugao.workers.dev/writeups"
 
 DATA = json.load(open(os.path.join(ROOT, "data", "challenges.json"), encoding="utf-8"))
 EV = DATA["event"]
@@ -142,7 +141,6 @@ def footer():
     <span class="foot-brand">{MARK} zham · 0xZen · Open division</span>
     <nav class="foot-links" aria-label="Elsewhere">
       <a href="{REPO}" target="_blank" rel="noopener">GitHub repo</a>
-      <a href="{PORTFOLIO}" target="_blank" rel="noopener">Portfolio write-ups</a>
       <a href="{SITE}/">backdoorctf-2026-writeups.pages.dev</a>
     </nav>
     <p class="foot-note">BackdoorCTF 2026 write-ups by zham. Static site, deployed on Cloudflare Pages.</p>
@@ -554,7 +552,6 @@ def build_home():
     </div>
     <div class="cta-actions">
       <a class="btn btn-primary" href="{REPO}" target="_blank" rel="noopener">{ICON['github']} Browse the repo</a>
-      <a class="btn btn-ghost" href="{PORTFOLIO}" target="_blank" rel="noopener">More write-ups</a>
     </div>
   </div>
 </section>
