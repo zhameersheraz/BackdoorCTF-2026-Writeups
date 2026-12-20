@@ -148,8 +148,10 @@ p {
   padding-right: 4px;
 }
 
-.brand svg {
+.brand svg,
+.brand img.mark {
   display: block;
+  flex: none;
   width: 34px;
   height: 34px;
 }
@@ -1103,7 +1105,10 @@ a.r-row:hover .r-name {
   color: var(--ink-2);
   font-weight: 500;
 }
-.foot-brand svg {
+.foot-brand svg,
+.foot-brand img.mark {
+  display: block;
+  flex: none;
   width: 26px;
   height: 26px;
 }
